@@ -627,3 +627,9 @@ body.gate #chatFab,.zen #chatFab{display:none}
   #chatPanel .chat-input{padding-bottom:max(12px,env(safe-area-inset-bottom))}
 }
 @media (prefers-reduced-motion:reduce){#chatFab,#chatPanel{transition:none}}
+/* welcome on phones and tablets: text outside the card lines up with the text inside it */
+@media(max-width:860px){
+  .welcome{--card-pad:clamp(22px,3vw,34px)}
+  .welcome-hero,.welcome-points{padding-inline:calc(var(--card-pad) + 1px)}
+  .welcome-card{padding:var(--card-pad)}
+}

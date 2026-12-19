@@ -86,7 +86,7 @@ const VIEWS = {
       ${c.desc ? `<p class="muted small">${esc(c.desc)}</p>` : ""}
       ${c.refs.length ? (await Promise.all(c.refs.map(async (k) => `<div class="res"><div class="row" style="justify-content:space-between"><a class="r" href="${D.hashOf(k)}">${esc(D.fmt(k))}</a><button class="btn sm" data-rm="${esc(c.id)}|${esc(k)}" aria-label="Remove from collection">✕</button></div><div class="t">${esc(await snippet(k))}</div></div>`))).join("") : `<p class="muted small">Empty. Add passages from the study panel (“Add to collection”) or below.</p>`}
       <form class="row" data-add="${esc(c.id)}" style="margin-top:8px"><label class="sr">Add a passage</label><input placeholder="Add a reference, e.g. Ruth 1:16" style="max-width:280px"><button class="btn sm">Add</button></form></section>`));
-    return `<div class="row" style="margin-bottom:14px"><button class="btn primary" id="newc">New collection</button></div>${parts.join("<hr>") || `<p class="muted">Collections group passages around a question or study — e.g. “Covenant texts” or “Women in Judges”.</p>`}`;
+    return `<div class="row" style="margin-bottom:14px"><button class="btn primary" id="newc">New collection</button></div>${parts.join("<hr>") || `<p class="muted">Collections group passages around a question or study, such as “Covenant texts” or “Women in Judges”.</p>`}`;
   },
   async saved() {
     const it = S.list("saved").sort((a, b) => b.t - a.t);
@@ -222,7 +222,7 @@ function customDlg() {
 }
 function exportDlg() {
   const data = S.exportAll();
-  const body = modal("Export your library", `<p class="small muted">A copy of all your bookmarks, highlights, notes, collections, plans and saved research as JSON. Keep it as a backup or move it elsewhere.</p>
+  const body = modal("Export your library", `<p class="small muted">A copy of all your bookmarks, highlights, notes, collections, plans and saved research as a file you can keep as a backup.</p>
     <textarea readonly rows="10" style="width:100%;font:12px ui-monospace,monospace">${esc(data)}</textarea>
     <div class="row" style="margin-top:10px"><button class="btn primary" id="cpy">Copy</button><a class="btn" download="scripture-library.json" href="data:application/json;charset=utf-8,${encodeURIComponent(data)}">Download</a></div>`, { wide: true });
   $("#cpy", body).onclick = () => copyText(data).then(() => toast("Copied"));

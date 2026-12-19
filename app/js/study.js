@@ -92,7 +92,7 @@ async function explain(panel, r, rk, vt) {
   let html = "";
   if (ch) {
     const sec = ch.sections.find(([a, z]) => r.v >= a && r.v <= (z || a));
-    html += `<p class="lbl">TL;DR of the chapter</p><p class="tl"></p>${sec ? `<p class="lbl">Plain English — verses ${sec[0]}–${sec[1]}</p><p class="pe"></p>` : ""}<p class="small">${AI.aiLabel(ch.at ? "Generated for this chapter" : "Pre-generated sample · awaiting review")}</p>`;
+    html += `<p class="lbl">TL;DR of the chapter</p><p class="tl"></p>${sec ? `<p class="lbl">Plain English · verses ${sec[0]}–${sec[1]}</p><p class="pe"></p>` : ""}<p class="small">${AI.aiLabel(ch.at ? "Generated for this chapter" : "Pre-generated sample · awaiting review")}</p>`;
     box.innerHTML = html; box.querySelector(".tl").textContent = ch.tldr; if (sec) box.querySelector(".pe").textContent = sec[2];
   }
   const notesBox = document.createElement("div"); box.append(notesBox);
@@ -193,7 +193,7 @@ async function conns(panel, r, k) {
   const X = (await D.xrefs(r.b))[r.c + "." + r.v] || [];
   box.innerHTML = `${cur.length ? `<p class="lbl">Curated connections <span class="tag ed">Editorial</span></p>${cur.map((c) => connCard(c, k)).join("")}` : `<p class="small muted">No curated, typed connection for this verse yet.</p>`}
     <p class="lbl" style="margin-top:14px">Community cross-references <span class="tag data">OpenBible.info</span></p>
-    <p class="small muted">Unclassified links — the relationship type has not been reviewed. Votes show how many users found the link helpful, not proof of a relationship.</p>
+    <p class="small muted">Unclassified links: nobody has reviewed what kind of relationship they show. Votes count how many readers found a link helpful; they don’t prove a connection.</p>
     <div id="xl">${X.length ? "" : `<p class="small muted">None with enough votes.</p>`}</div>
     ${X.length > 10 ? `<button class="btn ghost sm" id="more">Show all ${X.length}</button>` : ""}
     <p style="margin-top:10px"><a class="btn sm" href="#connections-${r.b}-${r.c}-${r.v}">Explore in the connection graph →</a></p>`;
@@ -229,7 +229,7 @@ async function themes(panel, r, vt) {
     else { const w = t.words.find((w) => low.includes(" " + w + " ")); if (w) words.push([t, w]); }
   }
   box.innerHTML = (keys.length ? keys.map(([t, n]) => `<p class="small"><a href="#theme-${t.id}"><strong>${esc(t.name)}</strong></a> <span class="tag ed">key passage</span><br><span class="muted">${esc(n)}</span></p>`).join("") : "")
-    + (words.length ? `<p class="lbl">Word matches</p><div class="row">${words.map(([t, w]) => `<a class="chip" href="#theme-${t.id}" title="The word “${esc(w)}” appears in this verse (translation-dependent)">${esc(t.name)} · “${esc(w)}”</a>`).join("")}</div><p class="faint small">Exact English word matches in the World English Bible — translation-dependent, not a claim about the passage's theme.</p>` : "")
+    + (words.length ? `<p class="lbl">Word matches</p><div class="row">${words.map(([t, w]) => `<a class="chip" href="#theme-${t.id}" title="The word “${esc(w)}” appears in this verse (translation-dependent)">${esc(t.name)} · “${esc(w)}”</a>`).join("")}</div><p class="faint small">Exact English word matches in the World English Bible. They depend on the translation’s wording and don’t mean the verse is about this theme.</p>` : "")
     || `<p class="small muted">No curated theme for this verse. <a href="#themes">Browse themes</a></p>`;
 }
 
@@ -295,7 +295,7 @@ async function askBox(panel, rk) {
       await AI.renderAnswer(ans, res.text);
       if (res.sources?.length) qa.querySelector(".srcs").innerHTML = `<span class="lbl">Web sources</span> ` + res.sources.filter((x) => /^https:\/\//.test(x.url)).map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title || x.url)}</a>`).join(" · ");
       qa.querySelector("[data-save]").onclick = () => { S.put({ id: S.uidGen("saved"), type: "saved", ref: rk, title: q, body: res.text, ai: true }); toast("Saved to your library"); };
-    } catch (e) { ans.innerHTML = `<p class="muted">${esc(e.code === "rate_limited" ? "Too many requests — please wait a moment." : e.message || "The request failed.")}</p>`; }
+    } catch (e) { ans.innerHTML = `<p class="muted">${esc(e.code === "rate_limited" ? "Too many requests. Please wait a moment." : e.message || "The request failed.")}</p>`; }
   };
   $("#ab", box).onclick = go;
   $("#aq", box).onkeydown = (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) go(); };

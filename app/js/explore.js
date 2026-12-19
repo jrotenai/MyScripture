@@ -26,12 +26,12 @@ function distBars(refs, counts) {
 export async function hub(main) {
   const [P, L, T, H, C] = await Promise.all([D.people(), D.places(), D.themes(), D.history(), D.connections()]);
   main.innerHTML = `<div class="wrap">
-    <div class="hero"><div><h1>Explore</h1><p>The world around the text: who appears, where events happen, when books were written and events took place, what the original words mean, how the text reached us, and which books each tradition includes.</p></div>
+    <div class="hero"><div><h1>Explore</h1><p>The background to the text: people and places, dates of events and of the books themselves, the original languages, the manuscripts, and which books each tradition includes.</p></div>
     <p class="small muted">Each dataset names its source. Editorial material is drafted with AI assistance and marked for review; dates and identifications carry their level of certainty.</p></div>
     <div class="tiles">
       <a href="#people"><b>People &amp; genealogy</b><span>Biblical figures, family relationships and every passage that mentions them.</span><em>${fmtN(P.length)}</em></a>
       <a href="#places"><b>Places &amp; maps</b><span>Biblical locations on a map of the ancient Near East, with identification confidence.</span><em>${fmtN(L.filter((p) => p.lat).length)}</em></a>
-      <a href="#timeline"><b>Timeline</b><span>Events, rulers, empires, discoveries — and when each book was written.</span><em>${H.timeline.length}</em></a>
+      <a href="#timeline"><b>Timeline</b><span>Events, rulers, empires and discoveries, and when each book was written.</span><em>${H.timeline.length}</em></a>
       <a href="#languages"><b>Hebrew, Aramaic &amp; Greek</b><span>Every word of the Hebrew Bible and Greek New Testament, with lexicon and concordance.</span><em>${fmtN(22700)}+</em></a>
       <a href="#manuscripts"><b>Manuscripts &amp; textual history</b><span>Dead Sea Scrolls, Septuagint, the great codices, and notable variants.</span><em>${H.variants.length} variants</em></a>
       <a href="#themes"><b>Themes &amp; Trace a concept</b><span>Follow creation, covenant, resurrection and more through the whole Bible.</span><em>${T.items.length}</em></a>
@@ -153,7 +153,7 @@ export async function timeline(main) {
   const st = { kinds: new Set(["event", "ruler", "archaeology", "manuscript", "text", "culture"]), status: "" };
   main.innerHTML = `<div class="wrap">${back}
     <div class="hero"><div><h1>Timeline</h1><p>When things happened and when texts were written are different questions. Event dates and composition dates are shown separately, each with its level of certainty.</p></div>
-    <div class="small"><p><span class="st-established">● established</span> — well dated from multiple sources<br><span class="st-approximate">● approximate</span> — a range scholars broadly accept<br><span class="st-traditional">● traditional</span> — from the Bible's own chronology or tradition, not independently confirmed<br><span class="st-debated">● debated</span> — scholars disagree substantially</p></div></div>
+    <div class="small"><p><span class="st-established">● established</span>: dated by several independent sources<br><span class="st-approximate">● approximate</span>: a range most scholars accept<br><span class="st-traditional">● traditional</span>: from the Bible’s own chronology or from tradition, with no independent confirmation<br><span class="st-debated">● debated</span>: scholars disagree widely</p></div></div>
     <div class="row" id="tk" style="margin-bottom:10px">${Object.entries(kinds).map(([k, v]) => `<button class="btn sm" data-k="${k}" aria-pressed="${st.kinds.has(k)}">${v}</button>`).join("")}
       <label class="sr" for="ts">Certainty</label><select id="ts"><option value="">Any certainty</option><option>established</option><option>approximate</option><option>traditional</option><option>debated</option></select></div>
     <div id="ov" class="scroll"></div>
@@ -215,7 +215,7 @@ export async function word(main, [id]) {
       <div>${c ? `<p style="font:500 36px var(--serif);margin:0;color:var(--goldtx)">${fmtN(c.n)}</p><p class="muted">occurrences in ${fmtN(c.r.length)} verses</p>` : `<p class="muted">No occurrences recorded.</p>`}
       <a class="btn sm" href="#trace">Trace a concept →</a></div></div>
     <div class="two"><div><h2>Meaning</h2><p>${esc(e[4] || "—")}</p><p class="faint small">STEPBible ${heb ? "TBESH" : "TBESG"} (CC BY). Pronunciation: follow the transliteration; ${heb ? "capitals in the interlinear mark stress" : "Koine pronunciation differs from both classical and modern Greek"}.</p>
-      ${gl.length ? `<h2>How it is translated</h2><p class="small muted">English glosses in STEPBible's tagged text — a guide to the range of meaning, not the translation of any one Bible.</p>${gl.map(([g, n]) => `<div class="distrow"><span>${esc(g)}</span><span class="bar"><i style="width:${(n / mx) * 100}%"></i></span><span class="faint">${n}</span></div>`).join("")}` : ""}</div>
+      ${gl.length ? `<h2>How it is translated</h2><p class="small muted">English glosses from STEPBible’s tagged text. They show the range of meaning; they are not any one Bible’s translation.</p>${gl.map(([g, n]) => `<div class="distrow"><span>${esc(g)}</span><span class="bar"><i style="width:${(n / mx) * 100}%"></i></span><span class="faint">${n}</span></div>`).join("")}` : ""}</div>
       <div><h2>Where it occurs</h2>${c ? distBars(c.r) : ""}</div></div>
     ${c ? `<h2 style="margin-top:24px">Occurrences</h2><div id="occ"><p class="muted">Loading verses…</p></div>` : ""}</div>`;
   if (c) {

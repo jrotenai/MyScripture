@@ -77,8 +77,8 @@ export async function picker(main, args) {
 function welcome(main, next) {
   main.innerHTML = `<section class="welcome">
     <div class="welcome-hero">
-      <h1>Read the Bible closely, with everything around it.</h1>
-      <p class="lede">A reading and research companion: the text first, then the original Hebrew and Greek, the people and places, how passages echo one another, and how ideas develop — every source named, every uncertainty shown.</p>
+      <h1>Read the Bible, and understand what you’re reading.</h1>
+      <p class="lede">Scripture puts the Bible text first and keeps the background one tap away: the original Hebrew and Greek, the people and places, and how passages connect. Sources are named, and where scholars disagree, the app says so.</p>
 
     </div>
     <div class="welcome-card">
@@ -152,7 +152,7 @@ async function sendLink(email, msg, form) {
 }
 export function signInDialog(prefill = "") {
   const body = modal("Sign in", `<form id="sid" autocomplete="on">
-    <p class="small muted">We’ll email you a link that signs you in — no password needed. New here? The same link creates your account. Your profiles and libraries are then saved to your account and available on any device.</p>
+    <p class="small muted">We’ll email you a link that signs you in, so there’s no password to remember. New here? The same link creates your account. Your profiles and libraries are then saved to your account and available on any device.</p>
     <label class="lbl" for="side">Email</label><input id="side" type="email" required autocomplete="email" value="${esc(prefill)}" placeholder="you@example.com" style="width:100%">
     <button class="btn primary big" style="margin-top:12px">Email me a sign-in link</button>
     <p class="small" id="sidm" role="status" aria-live="polite"></p>
@@ -210,7 +210,7 @@ export async function home(main) {
         <p class="lbl">${contB ? "Continue reading" : "Start reading"}</p>
         <h2>${esc(contB ? D.fmt({ b: contB.b, c: contB.c }) : "Genesis 1")}</h2>
         <p class="scripture-inline snippet" id="contTx"></p>
-        ${contB ? `<div class="prog" title="Chapters read in ${esc(D.BOOK[contB.b].name)}"><i style="width:${bookPct(contB.b, rd)}%"></i></div><p class="small muted">${bookRead(contB.b, rd)} of ${D.chapters(contB.b)} chapters of ${esc(D.BOOK[contB.b].name)} read</p>` : `<p class="small muted">Or begin with <span class="u">John 1</span> or <span class="u">Psalm 23</span> — tap a verse any time to study it.</p>`}
+        ${contB ? `<div class="prog" title="Chapters read in ${esc(D.BOOK[contB.b].name)}"><i style="width:${bookPct(contB.b, rd)}%"></i></div><p class="small muted">${bookRead(contB.b, rd)} of ${D.chapters(contB.b)} chapters of ${esc(D.BOOK[contB.b].name)} read</p>` : `<p class="small muted">Or begin with <span class="u">John 1</span> or <span class="u">Psalm 23</span>. Tap any verse to study it.</p>`}
         <span class="go" aria-hidden="true">→</span>
       </a>
       <article class="card votd">
@@ -222,7 +222,7 @@ export async function home(main) {
     </div>
     ${plans.length ? `<section class="home-sec"><div class="row" style="justify-content:space-between"><h2>Today’s reading</h2><a href="#library-plans">All plans →</a></div><div class="plancards" id="plans"></div></section>` : ""}
     <section class="home-sec">
-      <h2>Go deeper</h2>
+      <h2>Study tools</h2>
       <div class="tiles home-tiles">
         <a href="#search"><b>Search</b><span>Words, phrases, people, places and Hebrew or Greek terms.</span></a>
         <a href="#connections"><b>Connections</b><span>How passages quote, echo and develop one another.</span></a>
@@ -242,7 +242,7 @@ export async function home(main) {
         <a href="#library-notes"><b>${fmtN(counts.notes)}</b><span>Notes</span></a>
         <a href="#library-progress"><b>${fmtN(counts.chapters)}</b><span>Chapters read</span></a>
       </div>
-      ${plans.length ? "" : `<p class="small muted" style="margin-top:12px">Tip: <a href="#library-plans">start a reading plan</a> — the Gospels in 30 days, the New Testament in 90, or the whole Bible in a year.</p>`}
+      ${plans.length ? "" : `<p class="small muted" style="margin-top:12px">Tip: <a href="#library-plans">start a reading plan</a>, such as the Gospels in 30 days, the New Testament in 90 or the whole Bible in a year.</p>`}
     </section>
   </div>`;
   // fill text

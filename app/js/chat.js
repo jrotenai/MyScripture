@@ -113,7 +113,7 @@ async function ask(q) {
     } else {
       holder.innerHTML = await answerFromData(q);
     }
-  } catch (e) { holder.innerHTML = `<p>Sorry — I couldn’t answer that (${esc(e.message || e)}).</p>`; }
+  } catch (e) { holder.innerHTML = `<p>Sorry, I couldn’t answer that (${esc(e.message || e)}).</p>`; }
   scrollEnd();
 }
 const scrollEnd = () => { const b = $("#chatBody"); if (b) b.scrollTop = b.scrollHeight; };
@@ -135,7 +135,7 @@ async function answerFromData(q) {
     }
   }
   const term = q.toLowerCase().replace(/[“”"?.!]/g, "").replace(/^(who|what|where|when|why|how)\s+(was|is|were|are|did|does|do)\s+/, "").replace(/^(tell me about|show me|find|search for|what does|meaning of|define)\s+/, "").replace(/\s+(mean|written|born|located|from)$/, "").replace(/^(the|a|an)\s+/, "").trim();
-  if (term.length < 2) return wrap([`<p>Try a name, place, topic, word or reference — for example “Melchizedek”, “Bethel” or “Romans 8:28”.</p>`]);
+  if (term.length < 2) return wrap([`<p>Try a name, place, topic, word or reference, for example “Melchizedek”, “Bethel” or “Romans 8:28”.</p>`]);
   const [P, L, T, H] = await Promise.all([D.people(), D.places(), D.themes(), D.history()]);
   // spelling-tolerant names: Melchizedek = Melchisedec, Zion = Sion, Phinehas = Finehas…
   const key = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[^a-z]/g, "").replace(/ph/g, "f").replace(/ch|c|q/g, "k").replace(/z/g, "s").replace(/y/g, "i").replace(/(.)\1+/g, "$1");
@@ -186,7 +186,7 @@ async function drawGroup() {
   }
   if (!S.signedIn()) {
     form.hidden = true;
-    body.innerHTML = `<div class="chat-empty"><p class="chat-hello">Join the conversation</p><p class="small muted">The group chat is one open room for everyone who uses Scripture. Sign in to read and post — we’ll email you a link, no password needed.</p><button class="btn primary" id="chatSignin">Sign in</button></div>`;
+    body.innerHTML = `<div class="chat-empty"><p class="chat-hello">Join the conversation</p><p class="small muted">The group chat is one open room for everyone who uses Scripture. Sign in to read and post. We’ll email you a link; there’s no password.</p><button class="btn primary" id="chatSignin">Sign in</button></div>`;
     $("#chatSignin").onclick = async () => (await import("./home.js")).signInDialog();
     return;
   }

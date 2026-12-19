@@ -82,7 +82,7 @@ export function chooseCanon() {
     <p><strong>${esc(D.META.translation.name)}</strong> <span class="tag data">${esc(D.META.translation.license)}</span></p>
     <p class="note">${esc(D.META.translation.note)}</p>
     <p class="lbl" style="margin-top:18px">Canon profile</p>
-    <p class="small muted">Book inclusion and order differ between traditions. Books outside the chosen canon stay available in a separate group — nothing is hidden.</p>
+    <p class="small muted">Book inclusion and order differ between traditions. Books outside the chosen canon stay available in a separate group, so nothing is hidden.</p>
     <div class="list" role="radiogroup">${D.META.canons.map((c) => `
       <label style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule);cursor:pointer">
         <input type="radio" name="canon" value="${c.id}" ${c.id === cur ? "checked" : ""} style="accent-color:var(--gold);width:20px;height:20px;margin-top:3px">

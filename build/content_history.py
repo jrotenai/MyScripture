@@ -12,7 +12,7 @@ e(-2000,-1500,"Ancestral narratives (Abraham, Isaac, Jacob)","event","traditiona
 e(-1450,-1200,"Exodus from Egypt","event","debated",
   "1 Kings 6:1 implies a 15th-century date; many who accept a historical exodus prefer the 13th century (Ramesses II); many critical scholars see a smaller event or a collective memory behind the story. Egyptian sources do not mention it.",["EXO.12.37","1KI.6.1"],"")
 e(-1208,-1208,"Merneptah Stele mentions 'Israel'","archaeology","established",
-  "An Egyptian victory inscription of Pharaoh Merneptah names 'Israel' as a people in Canaan — the earliest known extra-biblical mention of Israel. Discovered at Thebes in 1896.",[],"Egyptian Museum, Cairo")
+  "An Egyptian victory inscription of Pharaoh Merneptah names 'Israel' as a people in Canaan. It is the earliest known mention of Israel outside the Bible. Discovered at Thebes in 1896.",[],"Egyptian Museum, Cairo")
 e(-1200,-1025,"Period of the Judges / Iron Age I settlement","event","approximate",
   "Archaeology shows many new small highland villages in Canaan in this period, often linked with early Israel.",["JDG.2.16"],"")
 e(-1010,-970,"Reign of David","ruler","debated",
@@ -74,7 +74,7 @@ e(1947,1956,"Discovery of the Dead Sea Scrolls","archaeology","established","Abo
 MSS = [
  dict(id="dss", name="Dead Sea Scrolls", date="c. 250 BCE – 68 CE (copied); discovered 1947–1956",
   what="About 900 manuscripts from eleven caves near Qumran and other Judean desert sites, in Hebrew, Aramaic and Greek. Roughly a quarter are biblical books, including the Great Isaiah Scroll (1QIsaᵃ), complete except for small gaps.",
-  why="They are about a thousand years older than the previous oldest Hebrew manuscripts. They show that the consonantal text of many books (e.g. Isaiah) was transmitted with remarkable care, and also that several forms of some books circulated (e.g. a shorter Jeremiah matching the Septuagint).",
+  why="They are about a thousand years older than the previous oldest Hebrew manuscripts. They show that the consonantal text of many books (e.g. Isaiah) was copied with great care, and also that several forms of some books circulated (e.g. a shorter Jeremiah matching the Septuagint).",
   evidence="Physical manuscripts dated by palaeography and radiocarbon testing.",
   interp="Who produced the scrolls (often identified with the Essenes) is debated.",
   refs=["ISA.53.11","DEU.32.8","1SA.11.1"]),

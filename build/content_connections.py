@@ -29,7 +29,7 @@ c("ISA.40.3","MRK.1.3","quotation","explicit",
   "In Isaiah 40 the voice announces the return of exiles from Babylon along a highway through the desert. The Gospels follow the Septuagint's punctuation ('a voice crying in the wilderness').")
 c("MAL.3.1","MRK.1.2","quotation","explicit",
   "Mark's first quotation, 'I send my messenger before your face', comes from Malachi (combined with Exodus 23:20) before the Isaiah 40:3 quotation in the next verse.",
-  "Verbal agreement with Malachi 3:1 and Exodus 23:20 (Septuagint). The earliest manuscripts introduce the combined quotation as 'in Isaiah the prophet'; many later manuscripts — followed by the World English Bible shown here — read 'in the prophets', probably to smooth the attribution.",
+  "Verbal agreement with Malachi 3:1 and Exodus 23:20 (Septuagint). The earliest manuscripts introduce the combined quotation as 'in Isaiah the prophet'; many later manuscripts, followed by the World English Bible shown here, read 'in the prophets', probably to smooth the attribution.",
   "Malachi 4:5 identifies the coming messenger with Elijah; the Gospels connect this with John the Baptist (Matthew 11:10–14).")
 c("DEU.8.3","MAT.4.4","quotation","explicit",
   "Jesus answers the first temptation with 'Man shall not live by bread alone'.",
@@ -41,7 +41,7 @@ c("DEU.6.5","MRK.12.30","quotation","explicit",
   "The Shema ('Hear, O Israel') was recited daily in Jewish practice and remains central to Judaism.")
 c("LEV.19.18","MRK.12.31","quotation","explicit",
   "Jesus pairs 'Love your neighbour as yourself' with the Shema as the second great commandment.",
-  "Verbatim quotation. Also quoted in Romans 13:9, Galatians 5:14 and James 2:8 — one of the most-cited Torah verses in the New Testament.",
+  "Verbatim quotation. Also quoted in Romans 13:9, Galatians 5:14 and James 2:8, making it one of the Torah verses the New Testament cites most.",
   "In Leviticus the 'neighbour' is primarily a fellow Israelite, though 19:34 extends the same love to the resident foreigner. Luke 10:29–37 addresses the question 'who is my neighbour?'.")
 c("PSA.110.1","MRK.12.36","quotation","explicit",
   "Jesus cites 'The Lord said to my Lord, sit at my right hand' to question how the Messiah can be merely David's son.",
@@ -52,7 +52,7 @@ c("PSA.118.22","MRK.12.10","quotation","explicit",
   "Introduced with 'Haven't you read this Scripture?'. Also quoted in Acts 4:11 and 1 Peter 2:7.",
   "Psalm 118 is a thanksgiving psalm sung at festivals; 'Hosanna' and 'Blessed is he who comes' (118:25–26) are shouted at Jesus' entry into Jerusalem (Mark 11:9).")
 c("PSA.22.1","MRK.15.34","quotation","explicit",
-  "On the cross Jesus cries 'My God, my God, why have you forsaken me?' — the first line of Psalm 22, given in Aramaic.",
+  "On the cross Jesus cries 'My God, my God, why have you forsaken me?', the first line of Psalm 22, given in Aramaic.",
   "Verbatim citation of the psalm's opening line, transliterated and then translated by Mark.",
   "Psalm 22 moves from lament to praise (22:22–31). Interpreters debate whether quoting its first line evokes the whole psalm, including its hopeful ending.")
 c("PSA.22.18","JHN.19.24","prophecy","explicit",
@@ -66,16 +66,16 @@ c("HAB.2.4","ROM.1.17","quotation","explicit",
 c("GEN.15.6","ROM.4.3","quotation","explicit",
   "Paul quotes 'Abraham believed God, and it was credited to him as righteousness' as his key text for righteousness by faith.",
   "Verbatim quotation (Septuagint), also in Galatians 3:6 and James 2:23.",
-  "Paul stresses that the crediting came before circumcision (Romans 4:10). James 2:21–23 uses the same verse but connects it with Abraham's offering of Isaac — see the 'developing ideas' link between Romans 3 and James 2.")
+  "Paul stresses that the crediting came before circumcision (Romans 4:10). James 2:21–23 uses the same verse but connects it with Abraham's offering of Isaac. See the 'developing idea' link between Romans 3 and James 2.")
 c("JER.31.31","HEB.8.8","quotation","explicit",
-  "Hebrews quotes Jeremiah's promise of a 'new covenant' in full — the longest Old Testament quotation in the New Testament (Hebrews 8:8–12).",
+  "Hebrews quotes Jeremiah's promise of a 'new covenant' in full (Hebrews 8:8–12), the longest Old Testament quotation in the New Testament.",
   "Extended verbatim quotation introduced as God's speech.",
   "Jeremiah addressed Judah around the Babylonian exile, promising a covenant written on the heart. Jesus' words at the Last Supper ('the new covenant in my blood', Luke 22:20; 1 Corinthians 11:25) echo this promise.",
   "Jewish readings see the promise as God's renewed commitment to Israel; Christian readings see it fulfilled in Christ. How Hebrews relates the old and new covenants is a sensitive question in Jewish–Christian dialogue.")
 c("JOL.2.28","ACT.2.17","prophecy","explicit",
   "At Pentecost Peter explains the disciples' speaking in tongues as the outpouring of the Spirit foretold by Joel.",
   "'This is what has been spoken through the prophet Joel' followed by an extended quotation (Joel 2:28–32), adapted with 'in the last days'.",
-  "Joel promises the Spirit on 'all flesh' — sons and daughters, old and young, servants — in the context of the Day of the LORD. (In Hebrew Bibles this is Joel 3:1–5.)")
+  "Joel promises the Spirit on 'all flesh' (sons and daughters, old and young, servants) in the context of the Day of the LORD. (In Hebrew Bibles this is Joel 3:1–5.)")
 c("PSA.16.10","ACT.2.27","prophecy","explicit",
   "Peter argues from 'you will not leave my soul in Hades, nor allow your Holy One to see decay' that the Messiah was to be raised.",
   "Extended quotation of Psalm 16:8–11 (Septuagint); Paul uses 16:10 the same way in Acts 13:35.",
@@ -211,7 +211,7 @@ c("GEN.22.10","HEB.11.17","reference","explicit",
 c("1SA.21.6","MRK.2.26","reference","explicit",
   "Jesus defends his disciples' Sabbath grain-picking by recalling David eating the consecrated bread.",
   "Names David and the 'show bread'.",
-  "Mark says this happened 'when Abiathar was high priest'; 1 Samuel 21 names Ahimelech (Abiathar's father). Matthew and Luke omit the name — a well-known textual and historical puzzle.")
+  "Mark says this happened 'when Abiathar was high priest'; 1 Samuel 21 names Ahimelech (Abiathar's father). Matthew and Luke leave the name out. It is a well-known textual and historical puzzle.")
 c("GEN.4.8","1JN.3.12","reference","explicit",
   "John holds up Cain, who 'murdered his brother', as the opposite of love.",
   "Names Cain and the murder. Hebrews 11:4 and Jude 11 also refer to Cain and Abel.",
@@ -231,7 +231,7 @@ c("EXO.14.22","1CO.10.2","reference","explicit",
 c("EXO.34.30","2CO.3.7","reference","explicit",
   "Paul contrasts the fading glory on Moses' face with the greater glory of the Spirit's ministry.",
   "Explicit reference to Moses' shining face and veil (Exodus 34:29–35).",
-  "Paul's interpretation (that the glory was fading) goes beyond what Exodus states — an interpretive development.")
+  "Paul's interpretation (that the glory was fading) goes beyond what Exodus says. It is Paul's own interpretation.")
 c("MAL.4.5","MAT.17.12","reference","explicit",
   "Jesus says Elijah has already come, and the disciples understand he means John the Baptist.",
   "Explicit discussion of the expectation that Elijah must come first (Malachi 4:5; compare Matthew 11:14).",
@@ -260,7 +260,7 @@ c("DAN.7.13","MRK.14.62","allusion","widely-recognized",
   "Before the high priest Jesus speaks of 'the Son of Man sitting at the right hand of Power, and coming with the clouds of the sky'.",
   "Combines the language of Daniel 7:13 ('one like a son of man, coming with the clouds') and Psalm 110:1.",
   "In Daniel the figure receives an everlasting kingdom; Daniel 7:18, 27 connects it with 'the holy ones'.",
-  "Scholars debate how 'Son of Man' was understood in Jesus' time — as a title, an idiom for 'a human being', or both.")
+  "Scholars debate how 'Son of Man' was understood in Jesus' time: as a title, as an idiom for 'a human being', or both.")
 c("ISA.65.17","REV.21.1","allusion","widely-recognized",
   "John sees 'a new heaven and a new earth', the language of Isaiah's promise.",
   "Distinctive shared phrase; 2 Peter 3:13 also echoes it.",
@@ -345,7 +345,7 @@ c("2SA.22.2","PSA.18.2","historical","explicit",
 c("2KI.18.13","ISA.36.1","historical","explicit",
   "The account of Sennacherib's invasion and Hezekiah's illness appears in both 2 Kings 18–20 and Isaiah 36–39.",
   "Extended parallel narratives with close wording.",
-  "Sennacherib's own annals (on the Taylor and Chicago prisms) describe the 701 BCE campaign and say he shut Hezekiah up in Jerusalem 'like a bird in a cage' — external evidence for the event, told from the Assyrian side.")
+  "Sennacherib's own annals (on the Taylor and Chicago prisms) describe the 701 BCE campaign and say he shut Hezekiah up in Jerusalem 'like a bird in a cage'. This is evidence for the event from outside the Bible, told from the Assyrian side.")
 c("2CH.36.22","EZR.1.1","historical","explicit",
   "Chronicles ends and Ezra begins with the same words: the decree of Cyrus allowing the exiles to return.",
   "Verbatim overlap of 2 Chronicles 36:22–23 and Ezra 1:1–3a.",
@@ -359,7 +359,7 @@ c("MRK.4.3","MAT.13.3","historical","explicit",
   "Synoptic parallel with closely matching wording and order.",
   "Most scholars think Matthew and Luke used Mark (the 'Markan priority' view); others hold different solutions to the Synoptic Problem.")
 c("MRK.6.41","JHN.6.11","historical","explicit",
-  "The feeding of the five thousand — the only miracle besides the resurrection told in all four Gospels.",
+  "The feeding of the five thousand is the only miracle besides the resurrection told in all four Gospels.",
   "Shared details: five loaves, two fish, five thousand men, twelve baskets.",
   "")
 c("1CO.11.24","LUK.22.19","historical","explicit",

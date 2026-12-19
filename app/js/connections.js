@@ -12,7 +12,7 @@ export async function graph(main, args) {
   const st = { types: new Set(S.pref("gtypes", ALLT)), xref: S.pref("gx", true), minv: S.pref("gminv", 40), view: "graph", sel: root };
   const C = (await D.connections()).items;
   main.innerHTML = `<div class="wrap">
-    <div class="hero"><div><h1>Connections</h1><p>Follow how passages quote, echo, interpret and develop one another. Every curated link carries a type, a confidence label and its provenance; community cross-references are shown separately and never presented as established.</p></div>
+    <div class="hero"><div><h1>Connections</h1><p>Follow how passages quote, echo, interpret and develop one another. Each link written up for this app has a type, a confidence level and a source. Links suggested by readers (community cross-references) are listed separately and aren’t treated as established.</p></div>
       <form id="gf" class="gpick" autocomplete="off" aria-label="Start from a passage">
         <label><span class="lbl">Book</span><select id="gb" required></select></label>
         <label><span class="lbl">Chapter</span><select id="gc" required></select></label>
@@ -29,7 +29,7 @@ export async function graph(main, args) {
     <div class="gsplit">
       <div><div class="gwrap" id="gw"><svg id="svg" role="img" aria-label="Connection graph. Use the list view for an accessible alternative."><g id="vp"><g id="edges"></g><g id="nodes"></g></g></svg></div>
         <div id="lv" hidden></div>
-        <p class="faint small" style="margin-top:8px">Tap a passage to see its connections; tap “Expand” (or double-tap) to follow them further. The graph resizes to fit as it grows. Closeness on the graph is only layout — it does not imply a historical or theological relationship.</p></div>
+        <p class="faint small" style="margin-top:8px">Tap a passage to see its connections; tap “Expand” (or double-tap) to follow them further. The graph resizes to fit as it grows. Where passages sit on the graph is only layout; being close together doesn’t mean they are related.</p></div>
       <aside id="det" aria-live="polite"></aside>
     </div>
     <hr>
