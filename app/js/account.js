@@ -50,7 +50,9 @@ function friendly(error) {
   if (/invalid login credentials/i.test(m)) return "That email and password don’t match. Check them and try again.";
   if (/already registered|already exists/i.test(m)) return "An account with this email already exists. Sign in instead.";
   if (/email not confirmed/i.test(m)) return "Please confirm your email address first. Check your inbox for the confirmation email.";
-  if (/rate|security purposes|too many/i.test(m)) return "Too many attempts. Please wait a few minutes and try again.";
+  if (/email rate limit|over_email_send/i.test(m)) return "We couldn’t send an email right now because the hourly email limit was reached. Please try again in an hour.";
+  if (/security purposes/i.test(m)) return "Please wait a minute before trying again.";
+  if (/rate|too many/i.test(m)) return "Too many attempts. Please wait a few minutes and try again.";
   if (/password/i.test(m) && /(weak|short|at least|characters)/i.test(m)) return "Please choose a longer password (at least 8 characters).";
   if (/fetch|network/i.test(m)) return "Couldn’t reach the server. Check your connection and try again.";
   return m || "Something went wrong. Please try again.";
