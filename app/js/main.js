@@ -1,7 +1,7 @@
 import * as D from "./data.js";
 import * as S from "./store.js";
 import * as A from "./account.js";
-import { $, $$, esc, modal, closeModal, toast, avatarHTML } from "./util.js";
+import { $, $$, esc, modal, closeModal, toast, avatarHTML, getTheme, setTheme, effectiveTheme } from "./util.js";
 
 const views = {
   home: () => import("./home.js"),
@@ -104,7 +104,7 @@ let AV_ICON = "";
 
 // ---------- app menu (profile, theme, translation, reading settings) ----------
 export function appMenu() {
-  const th = S.pref("theme", "auto");
+  const th = getTheme();
   const me = S.currentProfile();
   const others = S.profiles().filter((p) => p.id !== me?.id);
   const body = modal("Profile & settings", `
@@ -125,7 +125,7 @@ export function appMenu() {
     const sw = e.target.closest("[data-sw]");
     if (sw) { S.switchProfile(sw.dataset.sw); closeModal(); applyPrefs(); badge(); toast(`Switched to ${S.currentProfile().name}`); go(); return; }
     const t = e.target.closest("[data-th]");
-    if (t) { S.setPref("theme", t.dataset.th); applyPrefs(); body.querySelectorAll("[data-th]").forEach((x) => x.setAttribute("aria-pressed", x === t)); return; }
+    if (t) { setTheme(t.dataset.th); body.querySelectorAll("[data-th]").forEach((x) => x.setAttribute("aria-pressed", x === t)); return; }
     const a = e.target.closest("[data-act]");
     if (!a) { if (e.target.closest("a.menurow")) closeModal(); return; }
     closeModal();
@@ -143,7 +143,7 @@ export function applyPrefs() {
   r.style.setProperty("--fs", S.pref("fs", 20) + "px");
   r.style.setProperty("--lh", S.pref("lh", 1.75));
   r.style.setProperty("--measure", S.pref("w", 36) + "em");
-  const th = S.pref("theme", "auto");
+  const th = getTheme();
   if (th === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", th);
 }
 
@@ -162,6 +162,11 @@ async function start() {
   applyPrefs(); badge();
   $("#trBadge").onclick = chooseCanon;
   AV_ICON = $("#menuBtn").innerHTML;
+  // one-tap light/dark toggle in the header (Auto is in Settings)
+  const tb = $("#themeBtn");
+  const tlabel = () => tb.setAttribute("aria-label", effectiveTheme() === "dark" ? "Switch to light mode" : "Switch to dark mode");
+  tb.onclick = () => { setTheme(effectiveTheme() === "dark" ? "light" : "dark"); tlabel(); };
+  addEventListener("themechange", tlabel); tlabel();
   $("#menuBtn").onclick = () => (S.chosenThisVisit() ? appMenu() : (location.hash = "profiles"));
   S.onChange(() => { avatarBtn(); badge(); });
   $("#jump").addEventListener("submit", (e) => {

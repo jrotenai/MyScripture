@@ -1,7 +1,7 @@
 import * as D from "./data.js";
 import * as S from "./store.js";
 import * as AI from "./ai.js";
-import { $, $$, esc, modal, toast } from "./util.js";
+import { $, $$, esc, modal, toast, getTheme, setTheme } from "./util.js";
 import { canon, canonOrder, applyPrefs } from "./main.js";
 import { openStudy, closeStudy } from "./study.js";
 
@@ -253,12 +253,12 @@ export function settings() {
     <label>Verse numbers <input type="checkbox" id="nums" ${S.pref("nums", true) ? "checked" : ""} style="width:22px;height:22px;accent-color:var(--gold)"></label>
     <label>Theme <span class="seg" id="th"><button data-t="auto">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></span></label>
     <p class="scripture" style="margin-top:16px;max-width:var(--measure)"><sup class="vn">1</sup>In the beginning, God created the heavens and the earth.</p></div>`);
-  const upd = () => { for (const x of b.querySelectorAll("[data-t]")) x.setAttribute("aria-pressed", x.dataset.t === S.pref("theme", "auto")); };
+  const upd = () => { for (const x of b.querySelectorAll("[data-t]")) x.setAttribute("aria-pressed", x.dataset.t === getTheme()); };
   upd();
   b.querySelector("#fs").oninput = (e) => S.setPref("fs", +e.target.value);
   b.querySelector("#lh").oninput = (e) => S.setPref("lh", +e.target.value);
   b.querySelector("#w").oninput = (e) => S.setPref("w", +e.target.value);
   b.querySelector("#nums").onchange = (e) => { S.setPref("nums", e.target.checked); $("#scr")?.classList.toggle("nonum", !e.target.checked); };
-  b.querySelector("#th").onclick = (e) => { const t = e.target.closest("[data-t]"); if (t) { S.setPref("theme", t.dataset.t); upd(); } };
+  b.querySelector("#th").onclick = (e) => { const t = e.target.closest("[data-t]"); if (t) { setTheme(t.dataset.t); upd(); } };
   applyPrefs();
 }

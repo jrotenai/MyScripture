@@ -60,3 +60,14 @@ export async function photoFromFile(file, px = 192) {
     return c.toDataURL("image/jpeg", 0.85);
   } finally { URL.revokeObjectURL(url); }
 }
+
+// ---- theme: a device-wide setting ("auto" follows the system), shared by every profile
+const THEME = "scripture.theme";
+export function getTheme() { try { return localStorage.getItem(THEME) || "auto"; } catch { return "auto"; } }
+export function setTheme(t) {
+  try { localStorage.setItem(THEME, t); } catch {}
+  const r = document.documentElement;
+  if (t === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", t);
+  dispatchEvent(new CustomEvent("themechange", { detail: t }));
+}
+export const effectiveTheme = () => { const t = getTheme(); return t !== "auto" ? t : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; };
