@@ -146,7 +146,7 @@ missing = [b["id"] for b in B if b["id"] not in counts]
 json.dump({"translation": {
               "id": "WEB", "name": "World English Bible", "license": "Public domain",
               "source": "eBible.org USFX via github.com/seven1m/open-bibles",
-              "note": "Development text. This is NOT the NRSVue. The app is designed to load the licensed NRSVue text in this slot once permission is granted."},
+              "note": "The World English Bible (WEB) is a modern English translation in the public domain, updated from the American Standard Version of 1901. Its New Testament follows the Majority (Byzantine) Greek text, and it writes God's name in the Old Testament as 'Yahweh' where many Bibles print 'the LORD'. The text is stored separately from all notes and AI content, so other translations can be added alongside it."},
            "books": books, "canons": CANONS},
           open(f"{OUT}/books.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("books", len(counts), "verses", len(all_verses), "missing", missing)

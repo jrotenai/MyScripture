@@ -1,4 +1,4 @@
-# Hand-authored editorial metadata for every book in the development text.
+# Hand-authored editorial metadata for every book in the Bible text.
 # Dates are approximate scholarly ranges; "status" says how settled they are.
 # id = USFX/Paratext id used throughout the app (stable verse keys: GEN.1.1)
 # step = STEPBible book code, ob = name used by the OpenBible.info dataset,

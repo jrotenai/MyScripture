@@ -36,7 +36,7 @@ export async function openStudy(panel, r, opts) {
         <a href="#s-conn">Connections</a><a href="#s-ents">People &amp; places</a><a href="#s-themes">Themes</a><a href="#s-textual">Textual notes</a><a href="#s-notes">My notes</a><a href="#s-ask">Ask</a>
       </nav></div>
     <section class="psec" id="s-text"><div class="vtext" id="vt">…</div>
-      <p class="faint small" style="margin:8px 0 10px">${esc(D.META.translation.name)} · ${esc(D.META.translation.license)} · not the NRSVue</p>
+      <p class="faint small" style="margin:8px 0 10px">${esc(D.META.translation.name)} · ${esc(D.META.translation.license)}</p>
       <div class="row" id="acts"></div></section>
     <section class="psec" id="s-explain"><h3>Plain English &amp; TL;DR</h3><div id="ex"></div></section>
     <section class="psec ctx" id="s-context"><h3>Literary &amp; historical context <span class="tag ed">Editorial</span></h3><div id="cx"></div></section>
@@ -229,7 +229,7 @@ async function themes(panel, r, vt) {
     else { const w = t.words.find((w) => low.includes(" " + w + " ")); if (w) words.push([t, w]); }
   }
   box.innerHTML = (keys.length ? keys.map(([t, n]) => `<p class="small"><a href="#theme-${t.id}"><strong>${esc(t.name)}</strong></a> <span class="tag ed">key passage</span><br><span class="muted">${esc(n)}</span></p>`).join("") : "")
-    + (words.length ? `<p class="lbl">Word matches</p><div class="row">${words.map(([t, w]) => `<a class="chip" href="#theme-${t.id}" title="The word “${esc(w)}” appears in this verse (translation-dependent)">${esc(t.name)} · “${esc(w)}”</a>`).join("")}</div><p class="faint small">Exact English word matches in the development text — translation-dependent, not a claim about the passage's theme.</p>` : "")
+    + (words.length ? `<p class="lbl">Word matches</p><div class="row">${words.map(([t, w]) => `<a class="chip" href="#theme-${t.id}" title="The word “${esc(w)}” appears in this verse (translation-dependent)">${esc(t.name)} · “${esc(w)}”</a>`).join("")}</div><p class="faint small">Exact English word matches in the World English Bible — translation-dependent, not a claim about the passage's theme.</p>` : "")
     || `<p class="small muted">No curated theme for this verse. <a href="#themes">Browse themes</a></p>`;
 }
 
@@ -246,7 +246,7 @@ async function textual(panel, r) {
     + (edw.length ? `<p class="small"><span class="lbl">Edition differences</span> ${edw.length} Greek word${edw.length > 1 ? "s" : ""} here ${edw.length > 1 ? "are" : "is"} not in every edition: ${esc([...new Set(edw.map((w) => shortEd(w[5])))].join("; "))}. <span class="faint">(STEPBible TAGNT)</span></p>` : "")
     + (fns.length ? `<p class="lbl">Translator's footnotes (${esc(D.META.translation.id)})</p>${fns.map((f) => `<p class="small">${esc(f)}</p>`).join("")}` : "")
     || `<p class="small muted">No significant manuscript or translation note recorded for this verse. <a href="#manuscripts">About manuscripts →</a></p>`;
-  if (D.META.translation.id === "WEB" && D.BOOK[r.b].coll === "NT") box.insertAdjacentHTML("beforeend", `<p class="faint small">The development text follows the Majority (Byzantine) Greek text in the New Testament, so it can include readings that the NRSVue footnotes or omits.</p>`);
+  if (D.META.translation.id === "WEB" && D.BOOK[r.b].coll === "NT") box.insertAdjacentHTML("beforeend", `<p class="faint small">The World English Bible follows the Majority (Byzantine) Greek text in the New Testament, so it can include readings that the NRSVue footnotes or omits.</p>`);
 }
 
 async function notes(panel, r, k, opts) {

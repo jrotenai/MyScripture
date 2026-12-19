@@ -1,5 +1,5 @@
 # Themes for Explore and Trace a Concept. Editorial (AI-drafted, awaiting review).
-# words: English search stems for EXACT-word matching in the development text.
+# words: English search stems for EXACT-word matching in the Bible text.
 # terms: Strong's numbers (STEPBible extended form) for original-language tracing.
 # keys:  key passages [ref, note] in canonical order (conceptual, not word matches).
 # dev:   how the idea develops, as [stage, text].
@@ -32,7 +32,7 @@ t("god","God",
    ["EXO.34.6","God's self-description: merciful, gracious, slow to anger — echoed often later."],["DEU.6.4","The Shema: 'Yahweh is our God; Yahweh is one.'"],
    ["ISA.45.5","'I am Yahweh, and there is no other' — explicit monotheism in Isaiah 40–55."],["HOS.11.9","'I am God, and not man' — divine compassion."],
    ["JHN.1.18","No one has seen God; the Son has made him known."],["1JN.4.8","'God is love.'"]],
-  [["Divine name","The Hebrew name YHWH (Yahweh) appears about 6,800 times. Jewish practice avoids pronouncing it, reading 'Adonai' (Lord); many English Bibles print 'the LORD'. The development text writes 'Yahweh'."],
+  [["Divine name","The Hebrew name YHWH (Yahweh) appears about 6,800 times. Jewish practice avoids pronouncing it, reading 'Adonai' (Lord); many English Bibles print 'the LORD'. The World English Bible writes 'Yahweh'."],
    ["Many gods to one God","Some early texts assume other gods exist (e.g. Exodus 15:11; Psalm 82); later texts deny that they exist at all (Isaiah 44:6–20). Scholars debate when and how strict monotheism emerged."],
    ["Character","Exodus 34:6–7 becomes a recurring creed (Numbers 14:18; Psalm 103:8; Jonah 4:2; Joel 2:13)."],
    ["New Testament","God is called Father, and Jesus and the Spirit are spoken of in divine terms; the doctrine of the Trinity was formulated in later centuries (e.g. Nicaea 325, Constantinople 381)."]],
@@ -100,7 +100,7 @@ t("hell","Hell, Sheol and Hades",
   [["Sheol","In the Hebrew Bible Sheol is the shadowy place of all the dead, righteous and wicked, not a place of punishment."],
    ["Gehenna","Named after the Valley of Hinnom outside Jerusalem, associated with child sacrifice (Jeremiah 7:31); it became an image of final judgment."],
    ["Hades","The Greek underworld; the Septuagint uses it for Sheol."],
-   ["Translation","Older translations used 'hell' for all these words; modern ones usually distinguish them, as the development text often does."]],
+   ["Translation","Older translations used 'hell' for all these words; modern ones usually distinguish them, as the World English Bible often does."]],
   [["Eternal conscious punishment","The majority historic Christian view."],["Annihilationism (conditional immortality)","The wicked ultimately cease to exist; held by some evangelicals and others."],
    ["Universalism (universal reconciliation)","All will finally be reconciled to God; held by some theologians since antiquity (e.g. Origen, in some readings)."],
    ["Jewish views","Jewish tradition has varied, often seeing Gehinnom as a temporary purification."]])

@@ -29,7 +29,7 @@ c("ISA.40.3","MRK.1.3","quotation","explicit",
   "In Isaiah 40 the voice announces the return of exiles from Babylon along a highway through the desert. The Gospels follow the Septuagint's punctuation ('a voice crying in the wilderness').")
 c("MAL.3.1","MRK.1.2","quotation","explicit",
   "Mark's first quotation, 'I send my messenger before your face', comes from Malachi (combined with Exodus 23:20) before the Isaiah 40:3 quotation in the next verse.",
-  "Verbal agreement with Malachi 3:1 and Exodus 23:20 (Septuagint). The earliest manuscripts introduce the combined quotation as 'in Isaiah the prophet'; many later manuscripts — followed by the development text shown here — read 'in the prophets', probably to smooth the attribution.",
+  "Verbal agreement with Malachi 3:1 and Exodus 23:20 (Septuagint). The earliest manuscripts introduce the combined quotation as 'in Isaiah the prophet'; many later manuscripts — followed by the World English Bible shown here — read 'in the prophets', probably to smooth the attribution.",
   "Malachi 4:5 identifies the coming messenger with Elijah; the Gospels connect this with John the Baptist (Matthew 11:10–14).")
 c("DEU.8.3","MAT.4.4","quotation","explicit",
   "Jesus answers the first temptation with 'Man shall not live by bread alone'.",

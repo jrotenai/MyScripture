@@ -110,7 +110,7 @@ MSS = [
   refs=["1JN.5.7","MRK.16.9","JHN.7.53"]),
  dict(id="translation", name="Translation differences", date="",
   what="Translations differ because of underlying text, philosophy (formal vs. dynamic equivalence) and interpretation.",
-  why="Comparing translations helps readers see where meaning is uncertain. The development text (World English Bible) follows the Majority Text for the New Testament, so it includes some readings that the NRSVue relegates to footnotes.",
+  why="Comparing translations helps readers see where meaning is uncertain. The World English Bible, used in this app, follows the Majority Text for the New Testament, so it includes some readings that the NRSVue relegates to footnotes.",
   evidence="",
   interp="",
   refs=["ISA.7.14","ROM.3.25"]),

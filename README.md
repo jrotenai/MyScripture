@@ -2,7 +2,7 @@
 
 A Bible reading and research app: read any book with a study panel for each verse, search the text and research data, follow typed and sourced connections between passages, and explore people, places, a timeline, Hebrew and Greek words, manuscripts, canons and themes. It runs entirely in the browser as static files. There is no server and no build step at runtime.
 
-> **Translation notice.** The Bible text is the **World English Bible** (public domain), used for development. It is **not** the NRSVue. The text is stored in per-book files (`app/data/text/`), so a licensed translation can replace it later.
+> **Translation.** The Bible text is the **World English Bible** (public domain). The text is stored in per-book files (`app/data/text/`), so a licensed translation can replace it later.
 
 ## Running it
 
