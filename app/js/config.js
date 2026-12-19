@@ -3,6 +3,6 @@
 // security rules allow (each signed-in person can read and change only their own rows).
 // Leave both empty to turn accounts off; the app then uses profiles on this device only.
 export const SUPABASE = {
-  url: "",
-  key: "",
+  url: "https://ehniwxpjfrybenulcyzw.supabase.co",
+  key: "sb_publishable_8-hpTvDrjlW4TERHcUlWJg_nKts7luN",
 };
