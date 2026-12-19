@@ -1,6 +1,6 @@
 import * as D from "./data.js";
 import * as S from "./store.js";
-import { $, $$, esc, modal, closeModal, toast } from "./util.js";
+import { $, $$, esc, modal, closeModal, toast, avatarHTML } from "./util.js";
 
 const views = {
   home: () => import("./home.js"),
@@ -96,7 +96,7 @@ export function chooseCanon() {
 function avatarBtn() {
   const b = $("#menuBtn"), p = S.currentProfile();
   if (!b) return;
-  if (p && S.chosenThisVisit()) { b.classList.add("signed"); b.style.setProperty("--av", p.color); b.textContent = S.initials(p.name); b.setAttribute("aria-label", `${p.name}: profile and settings`); }
+  if (p && S.chosenThisVisit()) { b.classList.add("signed"); b.style.setProperty("--av", p.color); b.innerHTML = avatarHTML(p); b.setAttribute("aria-label", `${p.name}: profile and settings`); }
   else if (b.classList.contains("signed")) { b.classList.remove("signed"); b.innerHTML = AV_ICON; b.setAttribute("aria-label", "Settings and profiles"); }
 }
 let AV_ICON = "";
@@ -108,8 +108,8 @@ export function appMenu() {
   const others = S.profiles().filter((p) => p.id !== me?.id);
   const body = modal("Profile & settings", `
     <div class="menu">
-      ${me ? `<section class="menu-me"><span class="avatar" style="--av:${esc(me.color)}" aria-hidden="true">${esc(S.initials(me.name))}</span><span><b>${esc(me.name)}</b><small>Profile on this device</small></span></section>` : ""}
-      ${others.length ? `<section><p class="lbl">Switch to</p><div class="menu-others">${others.map((p) => `<button class="menu-p" data-sw="${esc(p.id)}"><span class="avatar sm" style="--av:${esc(p.color)}" aria-hidden="true">${esc(S.initials(p.name))}</span>${esc(p.name)}</button>`).join("")}</div></section>` : ""}
+      ${me ? `<section class="menu-me">${avatarHTML(me)}<span><b>${esc(me.name)}</b><small>Profile on this device</small></span></section>` : ""}
+      ${others.length ? `<section><p class="lbl">Switch to</p><div class="menu-others">${others.map((p) => `<button class="menu-p" data-sw="${esc(p.id)}">${avatarHTML(p, "sm")}${esc(p.name)}</button>`).join("")}</div></section>` : ""}
       <a class="menurow" href="#profiles"><span><b>Manage profiles</b><small>Add, rename or remove people on this device</small></span><i aria-hidden="true">›</i></a>
       <section><p class="lbl">Theme</p><div class="seg wide" role="group" aria-label="Theme">${[["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]].map(([k, n]) => `<button data-th="${k}" aria-pressed="${th === k}">${n}</button>`).join("")}</div></section>
       <button class="menurow" data-act="canon"><span><b>Translation &amp; canon</b><small>${esc(D.META.translation.name)} · ${esc(canon().name)}</small></span><i aria-hidden="true">›</i></button>

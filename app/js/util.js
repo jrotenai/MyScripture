@@ -37,3 +37,26 @@ export const closeModal = () => { const m = $("#modal"); if (!m.hidden) m.close?
 
 // Turn a hash-safe id into a dataset id and back (dataset slugs use underscores).
 export const toHash = (s) => String(s).replace(/_/g, "-");
+
+// ---- profile avatars: a photo when there is one, otherwise initials on the profile colour
+const okPhoto = (u) => typeof u === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
+const initialsOf = (name) => (String(name || "?").trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2) || "?").toUpperCase();
+export function avatarHTML(p, size = "") {
+  if (!p) return "";
+  const img = okPhoto(p.photo) ? `<img src="${p.photo}" alt="">` : esc(initialsOf(p.name));
+  return `<span class="avatar ${size}${okPhoto(p.photo) ? " photo" : ""}" style="--av:${esc(p.color)}" aria-hidden="true">${img}</span>`;
+}
+// Read an image file, crop it to a centred square and shrink it so it fits in browser storage.
+export async function photoFromFile(file, px = 192) {
+  if (!file || !/^image\//.test(file.type)) throw new Error("Choose an image file (JPEG, PNG, HEIC or WebP).");
+  if (file.size > 25 * 1024 * 1024) throw new Error("That image is too large (over 25 MB).");
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => bad(new Error("This image format can't be read by your browser.")); i.src = url; });
+    const side = Math.min(img.naturalWidth, img.naturalHeight);
+    const c = document.createElement("canvas"); c.width = c.height = px;
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high";
+    g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, px, px);
+    return c.toDataURL("image/jpeg", 0.85);
+  } finally { URL.revokeObjectURL(url); }
+}

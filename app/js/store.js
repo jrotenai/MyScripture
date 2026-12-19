@@ -47,15 +47,16 @@ export function switchProfile(id) {
   try { sessionStorage.setItem(CHOSEN, id); } catch {}
   mergeCloud(); emit();
 }
-export function createProfile(name, color) {
+export function createProfile(name, color, photo) {
   const id = reg.list.length || localStorage.getItem(LS) ? "p" + Date.now().toString(36) : "main";
-  const p = { id: reg.list.some((x) => x.id === id) ? "p" + Date.now().toString(36) : id, name: String(name).trim().slice(0, 24) || "Reader", color: color || COLORS[reg.list.length % COLORS.length], t: Date.now() };
+  const p = { id: reg.list.some((x) => x.id === id) ? "p" + Date.now().toString(36) : id, name: String(name).trim().slice(0, 24) || "Reader", color: color || COLORS[reg.list.length % COLORS.length], ...(photo ? { photo } : {}), t: Date.now() };
   reg.list.push(p); saveReg(); return p;
 }
 export function updateProfile(id, patch) {
   const p = reg.list.find((x) => x.id === id); if (!p) return;
   if (patch.name != null) p.name = String(patch.name).trim().slice(0, 24) || p.name;
   if (patch.color) p.color = patch.color;
+  if (patch.photo !== undefined) { if (patch.photo) p.photo = patch.photo; else delete p.photo; }
   p.u = Date.now(); saveReg(); emit();
 }
 export function deleteProfile(id) {

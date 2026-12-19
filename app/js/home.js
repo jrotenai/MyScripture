@@ -1,12 +1,33 @@
 // Landing: "Who's reading?" profile picker (Netflix-style) and the Home dashboard.
 import * as D from "./data.js";
 import * as S from "./store.js";
-import { $, $$, esc, fmtN, toast, modal, closeModal } from "./util.js";
+import { $, $$, esc, fmtN, toast, modal, closeModal, avatarHTML, photoFromFile } from "./util.js";
 
 // Well-known passages for "Verse for today" (rotates daily; text comes from the Bible data).
 const DAILY = ["PSA.23.1-3", "ISA.40.31", "JHN.1.5", "MIC.6.8", "ROM.8.38-39", "PSA.46.10", "LAM.3.22-23", "MAT.5.9", "1CO.13.4-7", "PHP.4.6-7", "PSA.119.105", "PRO.3.5-6", "ISA.41.10", "JOS.1.9", "GAL.5.22-23", "HEB.11.1", "RUT.1.16", "ECC.3.1-2", "PSA.139.14", "1JN.4.18", "AMO.5.24", "MAT.11.28-30", "JHN.14.27", "ROM.12.12", "COL.3.14", "PSA.90.12", "DEU.6.4-5", "ISA.43.1", "MRK.10.45", "JAS.1.5"];
 
-const avatar = (p, size = "") => `<span class="avatar ${size}" style="--av:${esc(p.color)}" aria-hidden="true">${esc(S.initials(p.name))}</span>`;
+const avatar = (p, size = "") => avatarHTML(p, size);
+// "Photo" field: live preview, upload and remove. Returns a getter for the chosen photo.
+function photoField(host, p) {
+  let photo = p?.photo || null;
+  const box = host.querySelector(".photofield");
+  const preview = () => {
+    const name = host.querySelector("#pfn,#pn")?.value || p?.name || "?";
+    const color = host.querySelector("input[name=pc]:checked")?.value || p?.color;
+    box.innerHTML = `${avatarHTML({ name, color, photo }, "lg")}
+      <div class="row" style="gap:8px"><label class="btn sm"><input type="file" accept="image/*" hidden id="pph">${photo ? "Change photo" : "Upload photo"}</label>${photo ? `<button type="button" class="btn sm ghost" id="prm">Remove</button>` : ""}</div>
+      <p class="faint small" style="margin:0;flex-basis:100%">Optional. Cropped to a square and kept on this device only.</p>`;
+    box.querySelector("#pph").onchange = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      try { photo = await photoFromFile(f); preview(); } catch (err) { toast(err.message || "Couldn't use that image"); }
+    };
+    box.querySelector("#prm")?.addEventListener("click", () => { photo = null; preview(); });
+  };
+  host.addEventListener("input", (e) => { if (e.target.matches("#pfn,#pn") && !photo) preview(); });
+  host.addEventListener("change", (e) => { if (e.target.name === "pc" && !photo) preview(); });
+  preview();
+  return () => photo;
+}
 function gate(on) { document.body.classList.toggle("gate", on); }
 function goTo(h) { if (location.hash === h) window.dispatchEvent(new HashChangeEvent("hashchange")); else location.hash = h; }
 
@@ -51,6 +72,8 @@ function welcome(main, next) {
       <p class="small muted">Create a profile to keep your bookmarks, notes and reading plans. Others on this device can add their own.</p>
       <label class="lbl" for="pn">Your name</label>
       <input id="pn" required maxlength="24" placeholder="e.g. Sarah" autocomplete="given-name">
+      <p class="lbl" style="margin-top:14px">Photo</p>
+      <div class="photofield"></div>
       <p class="lbl" style="margin-top:14px">Colour</p>
       <div class="swatches" role="radiogroup" aria-label="Profile colour">${S.COLORS.map((c, i) => `<label><input type="radio" name="pc" value="${c}" ${i === 0 ? "checked" : ""}><span style="--av:${c}"></span></label>`).join("")}</div>
       <button class="btn primary big" style="margin-top:18px">Start reading</button>
@@ -62,10 +85,11 @@ function welcome(main, next) {
         <li><b>Explore</b><span>People, maps, a timeline, manuscripts and themes.</span></li>
       </ul>
   </section>`;
+  const getPhoto = photoField($("#np"), null);
   $("#pn").focus();
   $("#np").onsubmit = (e) => {
     e.preventDefault();
-    const p = S.createProfile($("#pn").value, main.querySelector("input[name=pc]:checked")?.value);
+    const p = S.createProfile($("#pn").value, main.querySelector("input[name=pc]:checked")?.value, getPhoto());
     S.switchProfile(p.id); gate(false); goTo(next);
   };
 }
@@ -74,17 +98,20 @@ function editDlg(id, done) {
   const p = id ? S.profiles().find((x) => x.id === id) : null;
   const body = modal(p ? "Edit profile" : "Add profile", `<form id="pf" autocomplete="off">
     <label class="lbl" for="pfn">Name</label><input id="pfn" required maxlength="24" value="${esc(p?.name || "")}" style="width:100%">
+    <p class="lbl" style="margin-top:14px">Photo</p>
+    <div class="photofield"></div>
     <p class="lbl" style="margin-top:14px">Colour</p>
     <div class="swatches" role="radiogroup" aria-label="Profile colour">${S.COLORS.map((c, i) => `<label><input type="radio" name="pc" value="${c}" ${(p ? p.color === c : i === S.profiles().length % S.COLORS.length) ? "checked" : ""}><span style="--av:${c}"></span></label>`).join("")}</div>
     <div class="row" style="margin-top:18px;justify-content:space-between"><button class="btn primary">${p ? "Save" : "Add profile"}</button>${p ? `<button type="button" class="btn danger" id="pdel">Delete profile</button>` : ""}</div>
     ${p ? `<p class="faint small" id="pdw" hidden style="margin-top:10px">This permanently deletes ${esc(p.name)}’s bookmarks, highlights, notes, collections and plans on this device. Tap “Delete” again to confirm.</p>` : ""}
   </form>`);
+  const getPhoto = photoField($("#pf", body), p);
   $("#pfn", body).focus();
   $("#pf", body).onsubmit = (e) => {
     e.preventDefault();
     const name = $("#pfn", body).value.trim(); const color = body.querySelector("input[name=pc]:checked")?.value;
     if (!name) return;
-    if (p) S.updateProfile(p.id, { name, color }); else S.createProfile(name, color);
+    if (p) S.updateProfile(p.id, { name, color, photo: getPhoto() }); else S.createProfile(name, color, getPhoto());
     closeModal(); done();
   };
   $("#pdel", body)?.addEventListener("click", (e) => {
