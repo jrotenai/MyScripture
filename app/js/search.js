@@ -9,14 +9,14 @@ export async function search(main) {
     <div class="hero"><div><h1>Search</h1><p>Words, phrases and references across the whole Bible, plus people, places, themes, events and Hebrew or Greek words. Put a phrase in quotes for an exact match.</p></div>
     <form id="sf" role="search" style="position:relative" autocomplete="off">
       <label class="sr" for="sq">Search</label>
-      <div class="row"><input id="sq" type="search" style="flex:1;font-size:18px;min-height:50px" placeholder='"living water", Abraham, Bethlehem, agape, Romans 8' value="${esc(q0)}"><button class="btn primary" style="min-height:50px">Search</button></div>
+      <div class="row"><input id="sq" type="search" style="flex:1;font-size:18px;min-height:50px" placeholder='Words, "a phrase", a name or John 3:16' value="${esc(q0)}"><button class="btn primary" style="min-height:50px">Search</button></div>
       <div class="sugg" id="sg" hidden role="listbox"></div>
     </form></div>
-    <div class="row" id="filters" style="margin-bottom:16px">
-      <div class="seg" role="group" aria-label="Collection"><button data-t="all" aria-pressed="true">All</button><button data-t="OT">Old Testament</button><button data-t="NT">New Testament</button><button data-t="DC">Deuterocanon</button></div>
+    <div class="sfilters" id="filters" style="margin-bottom:16px">
+      <div class="seg fill" role="group" aria-label="Collection"><button data-t="all" aria-pressed="true">All</button><button data-t="OT" title="Old Testament">Old Test.</button><button data-t="NT" title="New Testament">New Test.</button><button data-t="DC" title="Deuterocanon">Deutero.</button></div>
       <label class="sr" for="fb">Book</label><select id="fb"><option value="">All books</option>${D.books().map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("")}</select>
       <label class="sr" for="ft">Topic</label><select id="ft"><option value="">Any topic</option></select>
-      <div class="seg" role="group" aria-label="Match"><button data-m="words" aria-pressed="true" title="All words, any order">All words</button><button data-m="any" title="Any of the words">Any word</button><button data-m="fuzzy" title="Word beginnings: love → loved, loving">Word forms</button></div>
+      <div class="seg fill" role="group" aria-label="Match"><button data-m="words" aria-pressed="true" title="All words, any order">All words</button><button data-m="any" title="Any of the words">Any word</button><button data-m="fuzzy" title="Word beginnings: love → loved, loving">Word forms</button></div>
     </div>
     <div class="side"><aside id="research" aria-label="Research results"></aside><section id="results" aria-label="Scripture results"><div id="hist"></div></section></div>
   </div>`;

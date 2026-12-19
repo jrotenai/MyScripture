@@ -18,14 +18,15 @@ export async function graph(main, args) {
         <label><span class="lbl">Chapter</span><select id="gc" required></select></label>
         <label><span class="lbl">Verse</span><select id="gv" required></select></label>
         <button class="btn primary" id="gs">Show</button></form></div>
+    <details class="gfilters" id="gfd" open><summary>Filters</summary>
     <div class="glegend" id="lg">${ALLT.map((t) => `<label><input type="checkbox" value="${t}" ${st.types.has(t) ? "checked" : ""}><span class="ttype ty-${t}">${esc(TLABEL[t])}</span></label>`).join("")}</div>
     <div class="row" style="margin-bottom:12px">
       <label class="small row" style="gap:6px">Community links with at least <input id="mv" type="range" min="4" max="300" step="1" value="${st.minv}" style="accent-color:var(--gold)"> <b id="mvv">${st.minv}</b> votes</label>
       <span class="sp" style="flex:1"></span>
       <div class="seg" role="group" aria-label="View"><button data-v="graph" aria-pressed="true">Graph</button><button data-v="list">List</button></div>
       <button class="btn sm" id="reset">Reset</button>
-    </div>
-    <div class="two" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">
+    </div></details>
+    <div class="gsplit">
       <div><div class="gwrap" id="gw"><svg id="svg" role="img" aria-label="Connection graph. Use the list view for an accessible alternative."><g id="vp"><g id="edges"></g><g id="nodes"></g></g></svg></div>
         <div id="lv" hidden></div>
         <p class="faint small" style="margin-top:8px">Tap a passage to see its connections; tap “Expand” (or double-tap) to follow them further. The graph resizes to fit as it grows. Closeness on the graph is only layout — it does not imply a historical or theological relationship.</p></div>
@@ -35,7 +36,7 @@ export async function graph(main, args) {
     <h2>All curated connections</h2>
     <p class="muted small">${C.length} editorial connections, drafted with AI assistance and awaiting scholarly review. Filter by type above.</p>
     <div class="row" style="margin-bottom:8px"><label class="sr" for="cf">Confidence</label><select id="cf"><option value="">Any confidence</option>${Object.entries(CONFS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("")}</select></div>
-    <div id="all" class="cols"></div>
+    <div id="all" class="cols"></div><div id="allMore" style="margin-top:14px;text-align:center"></div>
   </div>`;
   const svg = $("#svg"), gE = $("#edges"), gN = $("#nodes"), vp = $("#vp");
   const nodes = new Map(); let edges = [];
@@ -155,10 +156,15 @@ export async function graph(main, args) {
   function reset() { nodes.clear(); edges = []; view = { x: 0, y: 0, k: 1 }; st.sel = root; addNode(root).fix = false; expand(root); }
   function allList() {
     const cf = $("#cf").value;
-    $("#all").innerHTML = C.filter((c) => st.types.has(c.type) && (!cf || c.conf === cf)).map((c) => connCard(c)).join("") || `<p class="muted">No connections match the filters.</p>`;
+    const list = C.filter((c) => st.types.has(c.type) && (!cf || c.conf === cf));
+    const shown = st.allOpen ? list : list.slice(0, 12);
+    $("#all").innerHTML = shown.map((c) => connCard(c)).join("") || `<p class="muted">No connections match the filters.</p>`;
+    $("#allMore").innerHTML = list.length > 12 ? `<button class="btn" id="allBtn">${st.allOpen ? "Show fewer" : `Show all ${list.length}`}</button>` : "";
+    $("#allBtn")?.addEventListener("click", () => { st.allOpen = !st.allOpen; allList(); });
   }
   $("#cf").onchange = allList;
   S.setPref("graphRoot", root);
+  if (matchMedia("(max-width:600px)").matches) $("#gfd").open = false;
   requestAnimationFrame(() => { reset(); allList(); });
   const ro = new ResizeObserver(() => draw()); ro.observe(svg);
   return { title: "Connections", cleanup() { ro.disconnect(); cancelAnimationFrame(raf); } };

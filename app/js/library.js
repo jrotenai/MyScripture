@@ -120,7 +120,7 @@ const VIEWS = {
     const ot = order.filter((b) => D.BOOK[b].coll === "OT"), dc = order.filter((b) => D.BOOK[b].coll === "DC"), nt = order.filter((b) => D.BOOK[b].coll === "NT");
     return `<p class="muted small">Chapters are marked read when you reach the end of a chapter in the reader, or with “Mark as read”. Order follows your canon profile (${esc((await import("./main.js")).canon().name)}).</p>
       <div style="max-width:620px">${grp("Whole canon", order)}${grp("Old Testament", ot)}${dc.length ? grp("Deuterocanon", dc) : ""}${grp("New Testament", nt)}</div>
-      <h2>By book</h2><div class="bookprog">${order.map((b) => { const n = D.chapters(b), g = got([b]); return `<a href="#read-${b}-1" class="${g === n ? "full" : g ? "part" : ""}" title="${g} of ${n} chapters"><span>${esc(D.BOOK[b].short || D.BOOK[b].name)}</span><i style="width:${(g / n) * 100}%"></i></a>`; }).join("")}</div>`;
+      <h2 class="libsection">By book</h2><div class="bookprog">${order.map((b) => { const n = D.chapters(b), g = got([b]); return `<a href="#read-${b}-1" class="${g === n ? "full" : g ? "part" : ""}" title="${g} of ${n} chapters"><span>${esc(D.BOOK[b].short || D.BOOK[b].name)}</span><i style="width:${(g / n) * 100}%"></i></a>`; }).join("")}</div>`;
   },
   async history() {
     const h = S.historyList(); const sh = S.searchHistory();

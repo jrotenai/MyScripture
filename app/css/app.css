@@ -345,3 +345,90 @@ td.n{color:var(--faint)}
 .gpick .btn:disabled,.gpick select:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:520px){.gpick{grid-template-columns:1fr 1fr}.gpick label:first-child{grid-column:1/-1}.gpick .btn{grid-column:1/-1}}
 .gpick .btn{justify-content:center}
+
+/* ===== UX audit pass ===== */
+/* header: account/settings button */
+.menubtn{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--rule);background:var(--paper);color:var(--soft);cursor:pointer;flex:none}
+.menubtn:hover{color:var(--ink);border-color:var(--gold)}
+.menubtn.signed{background:var(--gold);color:var(--paper);border-color:var(--gold);font:600 15px var(--sans)}
+.menu{display:grid;gap:4px}
+.menu section{padding-bottom:12px;border-bottom:1px solid var(--rule);margin-bottom:4px}
+.seg.wide{display:flex}.seg.wide button{flex:1;min-height:44px}
+.menurow{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:12px 4px;border-bottom:1px solid var(--rule);cursor:pointer;color:var(--ink)}
+.menurow span{flex:1;display:flex;flex-direction:column;gap:2px}
+.menurow b{font-weight:600;font-size:15.5px}.menurow small{color:var(--soft);font-size:13.5px}
+.menurow i{font-style:normal;color:var(--faint);font-size:22px}
+.menurow:hover b{color:var(--goldtx)}
+.menurow:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+/* banner: one line on small screens */
+#sampleBanner .short{display:none}
+/* footer: collapsible sources */
+#foot details{max-width:1000px;margin:0 auto}
+#foot summary{cursor:pointer;color:var(--soft);font-weight:500;width:max-content;max-width:100%}
+#foot details p{margin-top:8px}
+@media(max-width:860px){
+  #sampleBanner{font-size:12px;padding:5px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #sampleBanner .long{display:none}#sampleBanner .short{display:inline}
+  #top{gap:10px}
+  #foot{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  main{padding-bottom:8px}
+}
+/* reader bar: two tidy rows on phones */
+@media(max-width:600px){
+  .rbar{display:grid;grid-template-columns:auto 1fr auto;row-gap:8px;column-gap:4px;padding:8px 0}
+  .rbar .where{grid-column:1;grid-row:1;font-size:18px;padding-left:0}
+  .rbar .sp{display:none}
+  .rbar .tools{grid-column:3;grid-row:1}
+  .rbar #zen{display:none}
+  .rbar .seg{grid-column:1/-1;grid-row:2;display:flex}
+  .rbar .seg button{flex:1;min-height:36px}
+  .page{padding-top:18px}
+}
+/* segmented controls never wrap their labels */
+.seg button{white-space:nowrap}
+@media(max-width:600px){.seg.fill{display:flex;width:100%}.seg.fill button{flex:1;padding:0 8px}}
+/* connections: graph above details on tablets/phones */
+.gsplit{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px}
+@media(max-width:900px){.gsplit{grid-template-columns:minmax(0,1fr)}.gwrap svg{height:min(56vh,420px)}}
+.ty-xref::before{background:none;border:0;border-top:2px dotted currentColor;border-radius:0;width:12px;height:0;vertical-align:3px}
+.xr{justify-content:space-between}
+.xr .votes{flex:none;font:13px var(--sans);color:var(--faint)}
+.gfilters>summary{display:none}
+@media(max-width:600px){
+  .gfilters{border:1px solid var(--rule);border-radius:12px;padding:0 12px;margin:12px 0;background:var(--paper)}
+  .gfilters>summary{display:flex;align-items:center;justify-content:space-between;min-height:46px;cursor:pointer;font-weight:500;list-style:none}
+  .gfilters>summary::after{content:"▾";color:var(--faint)}
+  .gfilters[open]>summary::after{content:"▴"}
+  .gfilters .glegend{display:grid;grid-template-columns:1fr;gap:2px}
+}
+/* search filters */
+.sfilters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(max-width:600px){.sfilters{display:grid;grid-template-columns:1fr 1fr}.sfilters>.seg{grid-column:1/-1}.sfilters select{width:100%;min-width:0}}
+/* canon matrix */
+.cmat{border-collapse:separate;border-spacing:0;width:100%}
+.cmat th,.cmat td{padding:9px 10px;border-bottom:1px solid var(--rule);text-align:center;font-size:14px}
+.cmat th:first-child,.cmat td:first-child{text-align:left;position:sticky;left:0;background:var(--bg);z-index:1}
+.cmat td:first-child a{font-weight:500}
+.cmat td .nt{display:block;font-size:12.5px;color:var(--faint);font-weight:400;margin-top:2px;max-width:46ch}
+.cmat .in{color:var(--goldtx);font-weight:600}
+.cmat .out{color:var(--faint)}
+.cmat tr.cgrp td{background:var(--goldbg);color:var(--goldtx);font:600 12px var(--sans);letter-spacing:.04em;text-transform:uppercase;text-align:left}
+.cmat .abbr{display:none}
+@media(max-width:600px){.cmat .full{display:none}.cmat .abbr{display:inline}.cmat th,.cmat td{padding:8px 6px}.cmat td .nt{max-width:22ch}}
+/* places: map first on phones */
+@media(max-width:900px){.side.mapfirst>.map{order:-1}}
+/* person: passages grouped by book */
+.pgroup{border-bottom:1px solid var(--rule)}
+.pgroup summary{display:flex;justify-content:space-between;gap:12px;padding:10px 0;cursor:pointer;font-weight:500;list-style:none}
+.pgroup summary::-webkit-details-marker{display:none}
+.pgroup summary span{color:var(--faint);font-weight:400}
+.pgroup .row{padding-bottom:12px}
+.famtree .lvl>span:empty{display:none}
+@media(max-width:600px){.famtree .lvl>span{width:100%}}
+/* library */
+.libsection{margin-top:28px}
+/* timeline meta line */
+.tlrow .meta{font:500 12.5px var(--sans);color:var(--faint);margin:2px 0 4px;display:flex;gap:10px;flex-wrap:wrap}
+.cmat tr.cgrp td{position:static}
+@media(max-width:600px){.famtree .lvl>span{width:auto}.famtree .lvl>span:first-child:not(.person-main){width:100%}}
+@media(pointer:coarse){.chip{min-height:34px;padding:4px 11px}}

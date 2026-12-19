@@ -4,12 +4,20 @@ import { decode } from "./morph.js";
 import { $, $$, esc, debounce, toHash, fmtN, yr } from "./util.js";
 
 const back = `<p><a href="#explore">‹ Explore</a></p>`;
+function grouped(p) {
+  // passages grouped by book; the first group opens. Very frequent names list only their first 300 verses.
+  const by = new Map(); for (const k of p.refs) { const b = k.split(".")[0]; if (!by.has(b)) by.set(b, []); by.get(b).push(k); }
+  const counts = p.bc || {};
+  const html = [...by.entries()].map(([b, ks], i) => `<details class="pgroup"${i === 0 ? " open" : ""}><summary>${esc(D.BOOK[b].name)} <span>${counts[b] || ks.length} verse${(counts[b] || ks.length) === 1 ? "" : "s"}</span></summary><div class="row" style="gap:6px">${ks.map((k) => `<a class="chip" href="${D.hashOf(k)}">${esc(D.fmt(k, true))}</a>`).join("")}${counts[b] > ks.length ? `<span class="faint small">+${counts[b] - ks.length} more</span>` : ""}</div></details>`).join("");
+  const missing = Object.keys(counts).filter((b) => !by.has(b));
+  return html + (missing.length ? `<p class="faint small" style="margin-top:10px">Also mentioned in ${missing.map((b) => `<a href="#read-${b}-1">${esc(D.BOOK[b].name)}</a> (${counts[b]})`).join(", ")}. Lists are limited to the first 2,000 verses.</p>` : "");
+}
 function refList(refs, total, more = 60) {
   const rows = refs.slice(0, more).map((k) => `<a class="chip" href="${D.hashOf(k)}">${esc(D.fmt(k, true))}</a>`).join(" ");
   return `<div class="row" style="gap:6px">${rows}</div>${total > more ? `<p class="faint small" style="margin-top:6px">Showing ${more} of ${fmtN(total)} verses.</p>` : ""}`;
 }
-function distBars(refs) {
-  const c = {}; for (const k of refs) { const b = k.split(".")[0]; c[b] = (c[b] || 0) + 1; }
+function distBars(refs, counts) {
+  const c = counts ? { ...counts } : {}; if (!counts) for (const k of refs) { const b = k.split(".")[0]; c[b] = (c[b] || 0) + 1; }
   const rows = Object.entries(c).sort((a, b) => D.BOOK[a[0]].idx - D.BOOK[b[0]].idx);
   const mx = Math.max(...rows.map((r) => r[1]), 1);
   return rows.map(([b, n]) => `<div class="distrow"><a href="#read-${b}-1">${esc(D.BOOK[b].name)}</a><span class="bar"><i style="width:${(n / mx) * 100}%"></i></span><span class="faint">${n}</span></div>`).join("");
@@ -63,8 +71,8 @@ export async function person(main, [id]) {
       <div class="famtree" aria-label="Family">${lvl("Grandparents", gp)}${lvl("Parents", [...fa, ...mo])}<div class="lvl"><span>${sib.length ? "Siblings" : ""}</span><span class="person-main">${esc(p.name)}</span>${sib.map(chip).join("")}</div>${lvl("Spouses", sp)}${lvl("Children", ch)}</div></div>
     <div class="two"><div>
       ${p.desc ? `<h2>Dictionary entry</h2><p>${esc(p.desc)}</p><p class="faint small">Easton's Bible Dictionary (1897, public domain). Reflects 19th-century scholarship; some views are dated.</p>` : ""}
-      <h2>Passages</h2>${refList(p.refs, p.n, 120)}
-    </div><div><h2>Where ${esc(p.name)} appears</h2><div>${distBars(p.refs)}</div>
+      <h2>Passages</h2>${grouped(p)}
+    </div><div><h2>Where ${esc(p.name)} appears</h2><div>${distBars(p.refs, p.bc)}</div>
       <p class="faint small">Verse mentions by book (Theographic Bible Metadata, CC BY-SA). Family links come from the same dataset; genealogies in different books do not always agree.</p></div></div></div>`;
   return { title: p.name };
 }
@@ -76,7 +84,7 @@ async function mapView(main, focus) {
   const [L, M] = await Promise.all([D.places(), D.basemap()]);
   const pts = L.filter((p) => p.lat != null);
   main.innerHTML = `<div class="wrap">${focus ? `<p><a href="#places">‹ All places</a></p>` : back}
-    <div class="side"><div><h1 id="pt">${focus ? "" : "Places"}</h1><div id="pd"><p class="muted">${fmtN(pts.length)} places with coordinates. Larger dots are mentioned more often. Tap a dot or search.</p></div>
+    <div class="side mapfirst"><div><h1 id="pt">${focus ? "" : "Places"}</h1><div id="pd"><p class="muted">${fmtN(pts.length)} places with coordinates. Larger dots are mentioned more often. Tap a dot or search.</p></div>
       <div class="row" style="margin:12px 0"><label class="sr" for="lq">Find a place</label><input id="lq" type="search" placeholder="e.g. Bethlehem" style="flex:1"></div><div id="ll"></div></div>
       <div class="map"><svg id="map" role="img" aria-label="Map of biblical places"><g id="mv"></g></svg>
       <div class="row" style="margin-top:8px"><button class="btn sm" id="mzi">Zoom in</button><button class="btn sm" id="mzo">Zoom out</button><button class="btn sm" id="mzr">Reset</button><label class="small row" style="gap:6px"><input type="checkbox" id="mall"> Show all places</label></div>
@@ -157,7 +165,7 @@ export async function timeline(main) {
     const lanes = Object.keys(kinds).filter((k) => st.kinds.has(k));
     $("#ov").innerHTML = `<div style="min-width:640px">${lanes.map((k) => `<div class="tlband"><span>${kinds[k]}</span><div class="lane">${rows.filter((e) => e.kind === k).map((e) => `<i class="${e.status}" style="left:${X(e.s)}%;width:max(4px,${X(e.e) - X(e.s)}%)" title="${esc(e.title)} (${esc(rng(e))})"></i>`).join("")}</div></div>`).join("")}
       <div class="tlband"><span></span><div style="position:relative;height:16px;font-size:11.5px;color:var(--faint)">${[-2000, -1500, -1000, -500, 1, 500, 1000].map((y) => `<span style="position:absolute;left:${X(y)}%;transform:translateX(-50%)">${y === 1 ? "1 CE" : yr(y)}</span>`).join("")}</div></div></div>`;
-    $("#tl").innerHTML = rows.map((e) => `<div class="tlrow"><div class="yr">${esc(rng(e))}</div><div><div class="ti">${esc(e.title)} <span class="small st-${e.status}">● ${esc(e.status)}</span> <span class="faint small">${esc(kinds[e.kind] || e.kind)}</span></div>
+    $("#tl").innerHTML = rows.map((e) => `<div class="tlrow"><div class="yr">${esc(rng(e))}</div><div><div class="ti">${esc(e.title)}</div><div class="meta"><span class="st-${e.status}">● ${esc(e.status)}</span><span>${esc(kinds[e.kind] || e.kind)}</span></div>
       <div class="small muted">${esc(e.note)}</div>${e.refs.length ? `<div class="row" style="margin-top:4px">${e.refs.map((k) => `<a class="chip" href="${D.hashOf(k)}">${esc(e.kind === "comp" ? "Open book" : D.fmt(k, true))}</a>`).join("")}</div>` : ""}${e.src ? `<div class="faint small">Source: ${esc(e.src)}</div>` : ""}</div></div>`).join("");
   };
   const rng = (e) => (e.kind === "comp" ? "c. " : e.status === "established" ? "" : "c. ") + (e.s === e.e ? yr(e.s) : `${yr(e.s).replace(/ (BCE|CE)$/, (m) => (e.s < 0) === (e.e < 0) ? "" : m)}–${yr(e.e)}`);
@@ -236,14 +244,15 @@ export async function manuscripts(main) {
 export async function canon(main) {
   const cs = D.META.canons; const cur = S.pref("canon", "protestant");
   const ids = D.books().map((b) => b.id);
+  const ABBR = { protestant: "Prot.", catholic: "Cath.", orthodox: "Orth.", tanakh: "Tanakh" };
   const pos = (c, id) => c.order.indexOf(id);
   main.innerHTML = `<div class="wrap">${back}
     <div class="hero"><div><h1>Canons &amp; traditions</h1><p>Jewish, Protestant, Catholic and Orthodox communities do not use the same collection of books, or the same order. Choose a profile to change the reader's book list; books outside it remain available.</p></div>
     <div class="row">${cs.map((c) => `<button class="btn ${c.id === cur ? "primary" : ""}" data-c="${c.id}">${esc(c.name)}</button>`).join("")}</div></div>
     <div class="two">${cs.map((c) => `<div><h2>${esc(c.name)}</h2><p class="lbl">${esc(c.tradition)}</p><p class="small">${esc(c.desc)}</p></div>`).join("")}</div>
     <h2 style="margin-top:24px">Book by book</h2><p class="small muted">Numbers show each book's position in that tradition's order (as represented in this app). “—” means not included.</p>
-    <div class="scroll"><table class="stack"><thead><tr><th>Book</th>${cs.map((c) => `<th>${esc(c.name)}</th>`).join("")}<th>Note</th></tr></thead><tbody>
-    ${ids.map((id) => { const b = D.BOOK[id]; const notes = cs.map((c) => c.notes?.[id]).filter(Boolean); return `<tr><td><a href="#read-${id}-1">${esc(b.name)}</a></td>${cs.map((c) => { const p = pos(c, id); return p >= 0 ? `<td class="y">${p + 1}</td>` : `<td class="n">—</td>`; }).join("")}<td class="small muted">${esc(notes.join(" "))}</td></tr>`; }).join("")}
+    <div class="scroll"><table class="cmat"><thead><tr><th>Book</th>${cs.map((c) => `<th title="${esc(c.name)}"><span class="full">${esc(c.name)}</span><span class="abbr">${esc(ABBR[c.id] || c.name.slice(0, 4))}</span></th>`).join("")}</tr></thead><tbody>
+    ${[["OT", "Old Testament / Hebrew Bible"], ["DC", "Deuterocanonical books"], ["NT", "New Testament"]].map(([g, gn]) => `<tr class="cgrp"><td colspan="${cs.length + 1}">${gn}</td></tr>` + ids.filter((id) => D.BOOK[id].coll === g).map((id) => { const b = D.BOOK[id]; const notes = cs.map((c) => c.notes?.[id]).filter(Boolean); return `<tr><td><a href="#read-${id}-1">${esc(b.name)}</a>${notes.length ? `<span class="nt">${esc(notes.join(" "))}</span>` : ""}</td>${cs.map((c) => { const p = pos(c, id); return p >= 0 ? `<td class="in" title="Position ${p + 1} in the ${esc(c.name)} order">${p + 1}</td>` : `<td class="out" title="Not in the ${esc(c.name)} canon">—</td>`; }).join("")}</tr>`; }).join("")).join("")}
     </tbody></table></div>
     <p class="faint small" style="margin-top:10px">Simplified overview. Ethiopian Orthodox, Syriac and other traditions have further books (e.g. 1 Enoch and Jubilees in the Ethiopian canon) not included in this development text.</p></div>`;
   main.querySelector(".hero .row").onclick = (e) => { const b = e.target.closest("[data-c]"); if (!b) return; S.setPref("canon", b.dataset.c); import("./main.js").then((m) => { document.getElementById("trBadge").textContent = `${D.META.translation.id} · ${m.canon().name}`; }); canon(main); };

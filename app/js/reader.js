@@ -245,7 +245,7 @@ export function bookPicker(cb, cc) {
   });
 }
 
-function settings() {
+export function settings() {
   const b = modal("Reading settings", `<div class="settings">
     <label>Text size <input type="range" id="fs" min="15" max="30" step="1" value="${S.pref("fs", 20)}"></label>
     <label>Line spacing <input type="range" id="lh" min="1.35" max="2.2" step="0.05" value="${S.pref("lh", 1.75)}"></label>

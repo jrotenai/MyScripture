@@ -39,6 +39,11 @@ def sortrefs(rs):
         b, c, v = r.split("."); return (order.get(b, 999), int(c), int(v))
     return sorted(set(r for r in rs if r), key=k)
 
+def bookcounts(refs):
+    out = {}
+    for r in refs: b = r.split(".")[0]; out[b] = out.get(b, 0) + 1
+    return out
+
 people = []
 for p in people_raw:
     f = p["fields"]
@@ -47,7 +52,7 @@ for p in people_raw:
         aka=[a.strip() for a in re.split(r"[,;]", f["alsoCalled"])] if isinstance(f.get("alsoCalled"), str) else [pid.get(x, x) for x in (f.get("alsoCalled") or [])],
         fa=ids(f.get("father"), pid), mo=ids(f.get("mother"), pid), ch=ids(f.get("children"), pid),
         sib=ids(f.get("siblings"), pid), sp=ids(f.get("partners"), pid),
-        n=len(refs), refs=refs[:300], desc=clean(f.get("dictText") or f.get("dictionaryText") or ""),
+        n=len(refs), refs=refs[:2000], bc=bookcounts(refs), desc=clean(f.get("dictText") or f.get("dictionaryText") or ""),
         amb=bool(f.get("ambiguous"))))
 people.sort(key=lambda x: -x["n"])
 
@@ -59,7 +64,7 @@ for p in places_raw:
     places.append(dict(id=f["slug"], name=f.get("displayTitle") or f.get("kjvName"),
         lat=round(float(lat), 4) if lat else None, lon=round(float(lon), 4) if lon else None,
         type=f.get("featureType", "") or "", note=f.get("comment", "") or "",
-        n=len(refs), refs=refs[:300], desc=clean(f.get("dictText") or ""), amb=bool(f.get("ambiguous")),
+        n=len(refs), refs=refs[:2000], bc=bookcounts(refs), desc=clean(f.get("dictText") or ""), amb=bool(f.get("ambiguous")),
         prec=f.get("precision", "") or ""))
 places.sort(key=lambda x: -x["n"])
 

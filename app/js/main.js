@@ -86,6 +86,27 @@ export function chooseCanon() {
     if (e.target.name === "canon") { S.setPref("canon", e.target.value); badge(); toast(`Canon: ${canon().name}`); if (current?.mod === "read") go(); }
   });
 }
+// ---------- app menu (theme, translation, reading settings, data) ----------
+export function appMenu() {
+  const th = S.pref("theme", "auto");
+  const body = modal("Settings", `
+    <div class="menu">
+      <section><p class="lbl">Theme</p><div class="seg wide" role="group" aria-label="Theme">${[["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]].map(([k, n]) => `<button data-th="${k}" aria-pressed="${th === k}">${n}</button>`).join("")}</div></section>
+      <button class="menurow" data-act="canon"><span><b>Translation &amp; canon</b><small>${esc(D.META.translation.name)} · ${esc(canon().name)}</small></span><i aria-hidden="true">›</i></button>
+      <button class="menurow" data-act="reading"><span><b>Reading settings</b><small>Text size, spacing, width</small></span><i aria-hidden="true">›</i></button>
+      <a class="menurow" href="#library"><span><b>My library</b><small>${S.backend.kind === "cloud" ? "Synced to your private Claude storage" : "Saved in this browser only"}</small></span><i aria-hidden="true">›</i></a>
+      <a class="menurow" href="#canon"><span><b>About the canons</b><small>Compare Jewish, Protestant, Catholic and Orthodox Bibles</small></span><i aria-hidden="true">›</i></a>
+    </div>`);
+  body.addEventListener("click", async (e) => {
+    const t = e.target.closest("[data-th]");
+    if (t) { S.setPref("theme", t.dataset.th); applyPrefs(); body.querySelectorAll("[data-th]").forEach((x) => x.setAttribute("aria-pressed", x === t)); return; }
+    const a = e.target.closest("[data-act]");
+    if (!a) { if (e.target.closest("a.menurow")) closeModal(); return; }
+    closeModal();
+    if (a.dataset.act === "canon") chooseCanon();
+    if (a.dataset.act === "reading") (await import("./reader.js")).settings();
+  });
+}
 function badge() { $("#trBadge").textContent = `${D.META.translation.id} · ${canon().name}`; }
 
 // ---------- reading preferences ----------
@@ -103,6 +124,7 @@ async function start() {
   catch (e) { $("#main").innerHTML = `<div class="wrap"><h2>Could not load the Bible data</h2><p>${esc(e.message)}</p></div>`; return; }
   applyPrefs(); badge();
   $("#trBadge").onclick = chooseCanon;
+  $("#menuBtn").onclick = appMenu;
   $("#jump").addEventListener("submit", (e) => {
     e.preventDefault();
     const q = $("#jumpq").value.trim(); if (!q) return;
