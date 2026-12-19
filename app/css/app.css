@@ -269,7 +269,7 @@ details.outside summary{cursor:pointer;color:var(--soft);font-size:14px;padding:
 
 /* graph */
 .gwrap{position:relative;border:1px solid var(--rule);border-radius:14px;background:var(--paper);overflow:hidden}
-.gwrap svg{display:block;width:100%;height:min(68vh,620px);touch-action:none;cursor:grab}
+.gwrap svg{display:block;width:100%;height:min(60vh,540px);touch-action:none;cursor:grab}
 .gwrap svg text{font:600 12px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px;pointer-events:none}
 .gnode circle{stroke:var(--paper);stroke-width:2;cursor:pointer}
 .gnode.root circle{stroke:var(--gold);stroke-width:3}
@@ -335,3 +335,13 @@ td.n{color:var(--faint)}
 .scripture-inline{font-family:var(--serif)}
 .sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;border:1px solid var(--rule)}
 #toast .btn{margin-left:8px}
+/* connections: fixed, fit-to-frame graph + passage picker */
+.gwrap svg{cursor:default;touch-action:pan-y}
+.gnode{touch-action:none}
+.gpick{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;align-self:end}
+.gpick label{display:flex;flex-direction:column;gap:4px;min-width:0}
+.gpick select{min-height:48px;width:100%}
+.gpick .btn{min-height:48px}
+.gpick .btn:disabled,.gpick select:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:520px){.gpick{grid-template-columns:1fr 1fr}.gpick label:first-child{grid-column:1/-1}.gpick .btn{grid-column:1/-1}}
+.gpick .btn{justify-content:center}

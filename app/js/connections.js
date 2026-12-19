@@ -13,7 +13,11 @@ export async function graph(main, args) {
   const C = (await D.connections()).items;
   main.innerHTML = `<div class="wrap">
     <div class="hero"><div><h1>Connections</h1><p>Follow how passages quote, echo, interpret and develop one another. Every curated link carries a type, a confidence label and its provenance; community cross-references are shown separately and never presented as established.</p></div>
-      <form id="gf" class="row" autocomplete="off"><label class="sr" for="gq">Start from a passage</label><input id="gq" type="search" style="flex:1;min-height:48px" value="${esc(D.fmt(root))}" placeholder="e.g. Isaiah 53:7"><button class="btn primary" style="min-height:48px">Show</button></form></div>
+      <form id="gf" class="gpick" autocomplete="off" aria-label="Start from a passage">
+        <label><span class="lbl">Book</span><select id="gb" required></select></label>
+        <label><span class="lbl">Chapter</span><select id="gc" required></select></label>
+        <label><span class="lbl">Verse</span><select id="gv" required></select></label>
+        <button class="btn primary" id="gs">Show</button></form></div>
     <div class="glegend" id="lg">${ALLT.map((t) => `<label><input type="checkbox" value="${t}" ${st.types.has(t) ? "checked" : ""}><span class="ttype ty-${t}">${esc(TLABEL[t])}</span></label>`).join("")}</div>
     <div class="row" style="margin-bottom:12px">
       <label class="small row" style="gap:6px">Community links with at least <input id="mv" type="range" min="4" max="300" step="1" value="${st.minv}" style="accent-color:var(--gold)"> <b id="mvv">${st.minv}</b> votes</label>
@@ -22,10 +26,9 @@ export async function graph(main, args) {
       <button class="btn sm" id="reset">Reset</button>
     </div>
     <div class="two" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">
-      <div><div class="gwrap" id="gw"><svg id="svg" role="img" aria-label="Connection graph. Use the list view for an accessible alternative."><g id="vp"><g id="edges"></g><g id="nodes"></g></g></svg>
-        <div class="gctl"><button class="btn sm icon" id="zi" aria-label="Zoom in">+</button><button class="btn sm icon" id="zo" aria-label="Zoom out">−</button></div></div>
+      <div><div class="gwrap" id="gw"><svg id="svg" role="img" aria-label="Connection graph. Use the list view for an accessible alternative."><g id="vp"><g id="edges"></g><g id="nodes"></g></g></svg></div>
         <div id="lv" hidden></div>
-        <p class="faint small" style="margin-top:8px">Tap a passage to see its connections; tap “Expand” (or double-tap) to follow them further. Closeness on the graph is only layout — it does not imply a historical or theological relationship.</p></div>
+        <p class="faint small" style="margin-top:8px">Tap a passage to see its connections; tap “Expand” (or double-tap) to follow them further. The graph resizes to fit as it grows. Closeness on the graph is only layout — it does not imply a historical or theological relationship.</p></div>
       <aside id="det" aria-live="polite"></aside>
     </div>
     <hr>
@@ -75,32 +78,52 @@ export async function graph(main, args) {
   function step() { const reps = reduce ? 300 : 3; for (let i = 0; i < reps; i++) tick(); ticks += reps; draw(); raf = ticks < 300 ? requestAnimationFrame(step) : null; }
   const visible = (e) => st.types.has(e.type);
   const color = (b) => D.BOOK[b].coll === "NT" ? "var(--ink)" : D.BOOK[b].coll === "DC" ? "var(--t-development)" : "var(--gold)";
+  function fit(shown) {
+    // keep every visible node and its label inside the frame; never larger than natural size
+    if (drag) return;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const k of shown) { const n = nodes.get(k); if (!n) continue; const lw = 14 + D.fmt(k, true).length * 7.2; x0 = Math.min(x0, n.x - 14); x1 = Math.max(x1, n.x + lw); y0 = Math.min(y0, n.y - 14); y1 = Math.max(y1, n.y + 14); }
+    if (!isFinite(x0) || !W() || !H()) return;
+    const pad = 24, w = Math.max(x1 - x0, 1), h = Math.max(y1 - y0, 1);
+    const k = Math.min(1.4, (W() - pad * 2) / w, (H() - pad * 2) / h);
+    view = { k, x: (W() - w * k) / 2 - x0 * k, y: (H() - h * k) / 2 - y0 * k };
+  }
   function draw() {
-    vp.setAttribute("transform", `translate(${view.x},${view.y}) scale(${view.k})`);
     const vis = edges.filter(visible); const shown = new Set([root]); vis.forEach((e) => { shown.add(e.s); shown.add(e.t); });
+    fit(shown);
+    vp.setAttribute("transform", `translate(${view.x},${view.y}) scale(${view.k})`);
     gE.innerHTML = vis.map((e) => { const a = nodes.get(e.s), b = nodes.get(e.t); const dash = e.type === "xref" ? "2 4" : e.conf === "debated" || e.conf === "plausible" ? "6 4" : ""; return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" style="stroke:var(--t-${e.type})" stroke-width="${e.type === "xref" ? 1.2 : 2.4}" ${dash ? `stroke-dasharray="${dash}"` : ""} opacity="${e.type === "xref" ? 0.7 : 0.9}"/>`; }).join("");
     gN.innerHTML = [...nodes.values()].filter((n) => shown.has(n.k)).map((n) => { const b = n.k.split(".")[0]; return `<g class="gnode${n.k === root ? " root" : ""}${n.k === st.sel ? " sel" : ""}" data-k="${n.k}" transform="translate(${n.x},${n.y})" tabindex="0" role="button" aria-label="${esc(D.fmt(n.k))}"><circle r="${n.k === root ? 11 : n.exp ? 9 : 7}" style="fill:${color(b)}"/><text x="12" y="4">${esc(D.fmt(n.k, true))}</text></g>`; }).join("");
   }
   // -------- interaction
-  let drag = null, pan = null, lastTap = 0;
+  let drag = null, lastTap = 0;
   const pt = (e) => { const r = svg.getBoundingClientRect(); return { x: (e.clientX - r.left - view.x) / view.k, y: (e.clientY - r.top - view.y) / view.k }; };
   svg.addEventListener("pointerdown", (e) => {
     const g = e.target.closest(".gnode");
     if (g) { const n = nodes.get(g.dataset.k); drag = { n, moved: false }; n.fix = true; svg.setPointerCapture(e.pointerId); }
-    else { pan = { x: e.clientX - view.x, y: e.clientY - view.y }; svg.setPointerCapture(e.pointerId); }
   });
   svg.addEventListener("pointermove", (e) => {
     if (drag) { const p = pt(e); drag.n.x = p.x; drag.n.y = p.y; drag.moved = true; draw(); }
-    else if (pan) { view.x = e.clientX - pan.x; view.y = e.clientY - pan.y; draw(); }
   });
   svg.addEventListener("pointerup", () => {
     if (drag) { const n = drag.n; n.fix = false; if (!drag.moved) { const now = Date.now(); if (now - lastTap < 350 && st.sel === n.k) expand(n.k); else { st.sel = n.k; draw(); detail(n.k); } lastTap = now; } else kick(); }
-    drag = null; pan = null;
+    drag = null; draw();
   });
   svg.addEventListener("keydown", (e) => { const g = e.target.closest(".gnode"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); st.sel = g.dataset.k; draw(); detail(g.dataset.k); } });
-  svg.addEventListener("wheel", (e) => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15, e); }, { passive: false });
-  function zoom(f, e) { const r = svg.getBoundingClientRect(); const cx = e ? e.clientX - r.left : W() / 2, cy = e ? e.clientY - r.top : H() / 2; view.x = cx - (cx - view.x) * f; view.y = cy - (cy - view.y) * f; view.k *= f; draw(); }
-  $("#zi").onclick = () => zoom(1.25); $("#zo").onclick = () => zoom(0.8);
+
+  // -------- passage picker: book, chapter and verse are all required
+  const gb = $("#gb"), gc = $("#gc"), gv = $("#gv"), gs = $("#gs");
+  const opt = (v, t, sel) => `<option value="${v}"${sel ? " selected" : ""}>${esc(t)}</option>`;
+  const R0 = D.splitKey(root);
+  const groups = [["OT", "Old Testament"], ["DC", "Deuterocanon"], ["NT", "New Testament"]];
+  gb.innerHTML = opt("", "Choose a book", false) + groups.map(([g, n]) => `<optgroup label="${n}">${D.books().filter((b) => b.coll === g).map((b) => opt(b.id, b.name, b.id === R0.b)).join("")}</optgroup>`).join("");
+  function fillCh(sel) { const b = gb.value; gc.disabled = !b; gc.innerHTML = opt("", b ? "Chapter" : "—", false) + (b ? Array.from({ length: D.chapters(b) }, (_, i) => opt(i + 1, i + 1, sel === i + 1)).join("") : ""); }
+  function fillV(sel) { const b = gb.value, c = +gc.value; gv.disabled = !c; gv.innerHTML = opt("", c ? "Verse" : "—", false) + (c ? Array.from({ length: D.verseCount(b, c) }, (_, i) => opt(i + 1, i + 1, sel === i + 1)).join("") : ""); }
+  const ready = () => { gs.disabled = !(gb.value && gc.value && gv.value); };
+  fillCh(R0.c); fillV(R0.v); ready();
+  gb.onchange = () => { fillCh(); fillV(); ready(); };
+  gc.onchange = () => { fillV(); ready(); };
+  gv.onchange = ready;
 
   async function detail(k) {
     const box = $("#det"); const n = nodes.get(k);
@@ -128,7 +151,7 @@ export async function graph(main, args) {
   $("#mv").onchange = (e) => { st.minv = +e.target.value; S.setPref("gminv", st.minv); reset(); };
   $$("[data-v]").forEach((b) => b.onclick = () => { st.view = b.dataset.v; $$("[data-v]").forEach((x) => x.setAttribute("aria-pressed", x === b)); $("#gw").hidden = st.view !== "graph"; $("#lv").hidden = st.view !== "list"; if (st.view === "list") listView(); });
   $("#reset").onclick = () => reset();
-  $("#gf").onsubmit = (e) => { e.preventDefault(); const r = D.parseRef($("#gq").value); if (!r) return; location.hash = `connections-${r.b}-${r.c}-${r.v || 1}`; };
+  $("#gf").onsubmit = (e) => { e.preventDefault(); if (gs.disabled) return; location.hash = `connections-${gb.value}-${gc.value}-${gv.value}`; };
   function reset() { nodes.clear(); edges = []; view = { x: 0, y: 0, k: 1 }; st.sel = root; addNode(root).fix = false; expand(root); }
   function allList() {
     const cf = $("#cf").value;
