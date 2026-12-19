@@ -148,7 +148,6 @@ export async function home(main) {
     <header class="home-head">
       <div><p class="lbl">${esc(new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }))}</p>
       <h1>${hello}, ${esc(me?.name || "reader")}.</h1></div>
-      <button class="btn sm" id="switchP">${me ? avatar(me, "sm") : ""} Switch profile</button>
     </header>
     <div class="home-top">
       <a class="card cont" href="${contB ? `#read-${contB.b}-${contB.c}` : "#read-GEN-1"}">
@@ -190,7 +189,6 @@ export async function home(main) {
       ${plans.length ? "" : `<p class="small muted" style="margin-top:12px">Tip: <a href="#library-plans">start a reading plan</a> — the Gospels in 30 days, the New Testament in 90, or the whole Bible in a year.</p>`}
     </section>
   </div>`;
-  $("#switchP").onclick = () => { location.hash = "profiles"; };
   // fill text
   D.text(D.rangeOf(vref)).then((t) => { $("#votd").textContent = t; }).catch(() => { $("#votd").textContent = ""; });
   const cb = contB || { b: "GEN", c: 1 };
