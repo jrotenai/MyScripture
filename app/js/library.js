@@ -17,13 +17,13 @@ const PRESETS = [
   { id: "dc-40", name: "The deuterocanonical books in 40 days", desc: "Tobit to 4 Maccabees, for readers exploring Catholic and Orthodox Bibles.", books: () => D.books().filter((b) => b.coll === "DC").map((b) => b.id), days: 40 },
 ];
 const chaptersOf = (ids) => ids.flatMap((b) => Array.from({ length: D.chapters(b) }, (_, i) => `${b}.${i + 1}`));
-function planDays(p) {
+export function planDays(p) {
   const per = p.chapters.length / p.days; const days = [];
   for (let d = 0; d < p.days; d++) days.push(p.chapters.slice(Math.round(d * per), Math.round((d + 1) * per)));
   return days.filter((x) => x.length);
 }
 const chLabel = (k) => { const [b, c] = k.split("."); return `${D.BOOK[b].short || D.BOOK[b].name} ${c}`; };
-function rangeLabel(chs) {
+export function rangeLabel(chs) {
   if (!chs.length) return "";
   const a = chs[0].split("."), z = chs[chs.length - 1].split(".");
   if (chs.length === 1) return chLabel(chs[0]);
@@ -33,7 +33,7 @@ function rangeLabel(chs) {
 export async function library(main, args) {
   let tab = args?.[0] && TABS.some((t) => t[0] === args[0]) ? args[0] : "bookmarks";
   main.innerHTML = `<div class="wrap">
-    <div class="hero"><div><h1>Library</h1><p>Your bookmarks, highlights, notes, collections, saved research and reading plans. Everything is private to you.</p></div>
+    <div class="hero"><div><h1>Library</h1><p>${esc(S.currentProfile()?.name ? S.currentProfile().name + "’s" : "Your")} bookmarks, highlights, notes, collections, saved research and reading plans.</p></div>
     <div class="small muted" id="libStore"></div></div>
     <div class="tabs" role="tablist">${TABS.map(([id, n]) => `<button role="tab" data-t="${id}" aria-selected="${id === tab}">${n} <span class="faint" data-n="${id}"></span></button>`).join("")}</div>
     <div id="lb"></div></div>`;

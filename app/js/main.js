@@ -3,6 +3,7 @@ import * as S from "./store.js";
 import { $, $$, esc, modal, closeModal, toast } from "./util.js";
 
 const views = {
+  home: () => import("./home.js"),
   read: () => import("./reader.js"),
   search: () => import("./search.js"),
   connections: () => import("./connections.js"),
@@ -13,9 +14,11 @@ const views = {
 // hash route -> [module, view name, args]
 function route(h) {
   const parts = h.replace(/^#/, "").split("-");
-  const head = parts[0] || "read";
+  const head = parts[0] || "home";
   const rest = parts.slice(1);
   switch (head) {
+    case "home": return ["home", "home", rest];
+    case "profiles": return ["home", "picker", ["#home"]];
     case "read": return ["read", "reader", rest];
     case "search": return ["search", "search", rest];
     case "connections": return ["connections", "graph", rest];
@@ -33,15 +36,18 @@ function route(h) {
     case "theme": return ["trace", "theme", [rest.join("-")]];
     case "trace": return ["trace", "trace", rest];
     case "library": return ["library", "library", rest];
-    default: return ["read", "reader", []];
+    default: return ["home", "home", []];
   }
 }
-const section = { read: "read", search: "search", connections: "connections", explore: "explore", trace: "explore", library: "library" };
+const section = { home: "home", read: "read", search: "search", connections: "connections", explore: "explore", trace: "explore", library: "library" };
 
 let current = null, lastHash = "";
 async function go() {
-  const h = location.hash || "#read";
-  const [mod, view, args] = route(h);
+  const h = location.hash || "#home";
+  let [mod, view, args] = route(h);
+  // Netflix-style: choose who is reading once per visit, then continue to where they were going
+  if (!S.chosenThisVisit() && view !== "picker") { [mod, view, args] = ["home", "picker", [h]]; }
+  avatarBtn();
   for (const a of $$("#nav a,#tabbar a")) a.toggleAttribute("aria-current", false);
   for (const a of $$(`[data-sec=${section[mod]}]`)) a.setAttribute("aria-current", "page");
   closeModal();
@@ -86,11 +92,25 @@ export function chooseCanon() {
     if (e.target.name === "canon") { S.setPref("canon", e.target.value); badge(); toast(`Canon: ${canon().name}`); if (current?.mod === "read") go(); }
   });
 }
-// ---------- app menu (theme, translation, reading settings, data) ----------
+// ---------- header avatar ----------
+function avatarBtn() {
+  const b = $("#menuBtn"), p = S.currentProfile();
+  if (!b) return;
+  if (p && S.chosenThisVisit()) { b.classList.add("signed"); b.style.setProperty("--av", p.color); b.textContent = S.initials(p.name); b.setAttribute("aria-label", `${p.name}: profile and settings`); }
+  else if (b.classList.contains("signed")) { b.classList.remove("signed"); b.innerHTML = AV_ICON; b.setAttribute("aria-label", "Settings and profiles"); }
+}
+let AV_ICON = "";
+
+// ---------- app menu (profile, theme, translation, reading settings) ----------
 export function appMenu() {
   const th = S.pref("theme", "auto");
-  const body = modal("Settings", `
+  const me = S.currentProfile();
+  const others = S.profiles().filter((p) => p.id !== me?.id);
+  const body = modal("Profile & settings", `
     <div class="menu">
+      ${me ? `<section class="menu-me"><span class="avatar" style="--av:${esc(me.color)}" aria-hidden="true">${esc(S.initials(me.name))}</span><span><b>${esc(me.name)}</b><small>Profile on this device</small></span></section>` : ""}
+      ${others.length ? `<section><p class="lbl">Switch to</p><div class="menu-others">${others.map((p) => `<button class="menu-p" data-sw="${esc(p.id)}"><span class="avatar sm" style="--av:${esc(p.color)}" aria-hidden="true">${esc(S.initials(p.name))}</span>${esc(p.name)}</button>`).join("")}</div></section>` : ""}
+      <a class="menurow" href="#profiles"><span><b>Manage profiles</b><small>Add, rename or remove people on this device</small></span><i aria-hidden="true">›</i></a>
       <section><p class="lbl">Theme</p><div class="seg wide" role="group" aria-label="Theme">${[["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]].map(([k, n]) => `<button data-th="${k}" aria-pressed="${th === k}">${n}</button>`).join("")}</div></section>
       <button class="menurow" data-act="canon"><span><b>Translation &amp; canon</b><small>${esc(D.META.translation.name)} · ${esc(canon().name)}</small></span><i aria-hidden="true">›</i></button>
       <button class="menurow" data-act="reading"><span><b>Reading settings</b><small>Text size, spacing, width</small></span><i aria-hidden="true">›</i></button>
@@ -98,6 +118,8 @@ export function appMenu() {
       <a class="menurow" href="#canon"><span><b>About the canons</b><small>Compare Jewish, Protestant, Catholic and Orthodox Bibles</small></span><i aria-hidden="true">›</i></a>
     </div>`);
   body.addEventListener("click", async (e) => {
+    const sw = e.target.closest("[data-sw]");
+    if (sw) { S.switchProfile(sw.dataset.sw); closeModal(); applyPrefs(); badge(); toast(`Switched to ${S.currentProfile().name}`); go(); return; }
     const t = e.target.closest("[data-th]");
     if (t) { S.setPref("theme", t.dataset.th); applyPrefs(); body.querySelectorAll("[data-th]").forEach((x) => x.setAttribute("aria-pressed", x === t)); return; }
     const a = e.target.closest("[data-act]");
@@ -124,7 +146,9 @@ async function start() {
   catch (e) { $("#main").innerHTML = `<div class="wrap"><h2>Could not load the Bible data</h2><p>${esc(e.message)}</p></div>`; return; }
   applyPrefs(); badge();
   $("#trBadge").onclick = chooseCanon;
-  $("#menuBtn").onclick = appMenu;
+  AV_ICON = $("#menuBtn").innerHTML;
+  $("#menuBtn").onclick = () => (S.chosenThisVisit() ? appMenu() : (location.hash = "profiles"));
+  S.onChange(() => { avatarBtn(); badge(); });
   $("#jump").addEventListener("submit", (e) => {
     e.preventDefault();
     const q = $("#jumpq").value.trim(); if (!q) return;

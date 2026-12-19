@@ -2,18 +2,76 @@
 // page runs on claude.ai (path data/users/<id>, readable by nobody else), and mirrored
 // in this browser's localStorage so the app works offline or outside claude.ai.
 // Item types: bookmark, highlight, note, collection, saved, plan, history, progress, search
+//
+// Profiles ("Who's reading?"): several people can share one device, each with their own
+// library and preferences. Profiles are not accounts: there is no password, and anyone
+// using the device can open any profile. The first profile ("main") keeps the original
+// storage key so data saved before profiles existed is kept.
 const LS = "scripture.v1";
+const REG = "scripture.profiles";
+const CHOSEN = "scripture.profileChosen"; // sessionStorage: picked during this visit
+export const COLORS = ["#9a7a35", "#5f7a52", "#a4574b", "#4d6f8c", "#7a5a86", "#4f5b5e"];
+let reg = { list: [], current: null };
 let state = { items: {}, prefs: {} };
-let db = null, uid = null, coll = null;
+let db = null, uid = null, coll = null, cloudDocs = null;
 const subs = new Set();
 export const backend = { kind: "browser" };
+const keyFor = (id) => (id === "main" ? LS : `${LS}.${id}`);
+const docPrefix = () => (reg.current && reg.current !== "main" ? reg.current + "~" : "");
 
+function loadReg() {
+  try { const r = JSON.parse(localStorage.getItem(REG) || "null"); if (r && Array.isArray(r.list)) reg = r; } catch {}
+  if (!reg.list.length) {
+    // data from before profiles existed becomes the first profile
+    let legacy = null; try { legacy = JSON.parse(localStorage.getItem(LS) || "null"); } catch {}
+    if (legacy && legacy.items && Object.keys(legacy.items).length) { reg = { list: [{ id: "main", name: "Me", color: COLORS[0], t: Date.now() }], current: "main" }; saveReg(); }
+  }
+  if (reg.current && !reg.list.some((p) => p.id === reg.current)) reg.current = reg.list[0]?.id || null;
+}
+function saveReg() { try { localStorage.setItem(REG, JSON.stringify(reg)); } catch {} remoteReg(); }
 function loadLocal() {
-  try { const s = JSON.parse(localStorage.getItem(LS) || "null"); if (s && s.items) state = s; } catch {}
+  state = { items: {}, prefs: {} };
+  if (reg.current) { try { const s = JSON.parse(localStorage.getItem(keyFor(reg.current)) || "null"); if (s && s.items) state = s; } catch {} }
   state.prefs ||= {};
 }
-function saveLocal() { try { localStorage.setItem(LS, JSON.stringify(state)); } catch {} }
-loadLocal();
+function saveLocal() { if (!reg.current) return; try { localStorage.setItem(keyFor(reg.current), JSON.stringify(state)); } catch {} }
+loadReg(); loadLocal();
+
+// ---- profiles API
+export const profiles = () => reg.list.slice();
+export const currentProfile = () => reg.list.find((p) => p.id === reg.current) || null;
+export const chosenThisVisit = () => { try { return !!reg.current && sessionStorage.getItem(CHOSEN) === reg.current; } catch { return !!reg.current; } };
+export function switchProfile(id) {
+  if (!reg.list.some((p) => p.id === id)) return;
+  reg.current = id; saveReg(); loadLocal();
+  try { sessionStorage.setItem(CHOSEN, id); } catch {}
+  mergeCloud(); emit();
+}
+export function createProfile(name, color) {
+  const id = reg.list.length || localStorage.getItem(LS) ? "p" + Date.now().toString(36) : "main";
+  const p = { id: reg.list.some((x) => x.id === id) ? "p" + Date.now().toString(36) : id, name: String(name).trim().slice(0, 24) || "Reader", color: color || COLORS[reg.list.length % COLORS.length], t: Date.now() };
+  reg.list.push(p); saveReg(); return p;
+}
+export function updateProfile(id, patch) {
+  const p = reg.list.find((x) => x.id === id); if (!p) return;
+  if (patch.name != null) p.name = String(patch.name).trim().slice(0, 24) || p.name;
+  if (patch.color) p.color = patch.color;
+  p.u = Date.now(); saveReg(); emit();
+}
+export function deleteProfile(id) {
+  const p = reg.list.find((x) => x.id === id); if (!p) return;
+  let data = null; try { data = JSON.parse(localStorage.getItem(keyFor(id)) || "null"); } catch {}
+  try { localStorage.removeItem(keyFor(id)); } catch {}
+  if (db && coll) { // remove this profile's synced items too
+    const pre = id === "main" ? "" : id + "~";
+    const ids = new Set([...Object.keys(data?.items || {}), "prefs", ...(cloudDocs || []).filter((d) => (pre ? d.startsWith(pre) : !d.includes("~") && d !== "_profiles")).map((d) => d.slice(pre.length))]);
+    for (const k of ids) db.doc(coll + "/" + docId(pre + k)).delete().catch(() => {});
+  }
+  reg.list = reg.list.filter((x) => x.id !== id);
+  if (reg.current === id) { reg.current = null; state = { items: {}, prefs: {} }; try { sessionStorage.removeItem(CHOSEN); } catch {} }
+  saveReg(); emit();
+}
+export const initials = (name) => (String(name || "?").trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2) || "?").toUpperCase();
 
 const emit = () => subs.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
 export const onChange = (f) => { subs.add(f); return () => subs.delete(f); };
@@ -68,13 +126,15 @@ export const searchHistory = () => (state.items.searches?.list || []);
 
 // ---- remote (claude.ai artifact database), optional
 const pending = new Map(); let flushT = null;
-function remote(id, val) { if (!coll) return; pending.set(id, val); clearTimeout(flushT); flushT = setTimeout(flush, 600); }
+const docId = (id) => id.replace(/[\/.#$\[\]]/g, "_");
+function remote(id, val) { if (!coll || !reg.current) return; pending.set(docPrefix() + id, val); clearTimeout(flushT); flushT = setTimeout(flush, 600); }
+function remoteReg() { if (!coll) return; pending.set("_profiles", { id: "_profiles", type: "profiles", list: reg.list, u: Date.now() }); clearTimeout(flushT); flushT = setTimeout(flush, 600); }
 function remoteSoon(id) { remote(id, state.items[id]); }
 async function flush() {
   const batch = [...pending]; pending.clear();
   for (const [id, val] of batch) {
     try {
-      const d = db.doc(coll + "/" + id.replace(/[\/.#$\[\]]/g, "_"));
+      const d = db.doc(coll + "/" + docId(id));
       if (val) await d.set(JSON.parse(JSON.stringify(val))); else await d.delete();
     } catch (e) { console.warn("save failed", e); backend.error = String(e?.message || e); }
   }
@@ -87,16 +147,30 @@ export async function connect() {
     const id = await u.id?.(); if (!id) return;
     db = d; uid = id; coll = "data/users/" + uid;
     const snap = await db.collection(coll).get();
-    if (snap.metadata?.fromCache && !snap.docs.length) { backend.kind = "cloud"; return; }
-    const remoteItems = {};
-    for (const s of snap.docs) { const v = s.data(); if (v && v.id) remoteItems[v.id] = { ...v }; }
-    // merge: newest wins; push local-only items up
-    for (const [k, v] of Object.entries(remoteItems)) {
-      if (k === "prefs") { if (!state.prefs._u || (v.u || 0) > state.prefs._u) state.prefs = { ...state.prefs, ...v.v }; continue; }
-      const l = state.items[k]; if (!l || (v.u || 0) > (l.u || 0)) state.items[k] = v;
-    }
-    for (const [k, v] of Object.entries(state.items)) if (!remoteItems[k] || (v.u || 0) > (remoteItems[k].u || 0)) remote(k, v);
-    saveLocal(); backend.kind = "cloud"; emit();
+    backend.kind = "cloud";
+    cloudDocs = snap.docs.map((s) => s.id);
+    connect.snap = snap.docs.map((s) => [s.id, s.data()]);
+    // profile list: union of this device's and the synced list
+    const rp = connect.snap.find(([k]) => k === "_profiles")?.[1];
+    if (rp?.list) { for (const p of rp.list) if (!reg.list.some((x) => x.id === p.id)) reg.list.push(p); try { localStorage.setItem(REG, JSON.stringify(reg)); } catch {} }
+    remoteReg();
+    mergeCloud(); emit();
   } catch (e) { console.warn("cloud library unavailable", e); }
 }
-export function exportAll() { return JSON.stringify(state, null, 1); }
+// merge the current profile's synced items with this device's: newest wins
+function mergeCloud() {
+  if (!connect.snap || !reg.current) return;
+  const pre = docPrefix(); const remoteItems = {};
+  for (const [k, v] of connect.snap) {
+    if (k === "_profiles" || !v || !v.id) continue;
+    if (pre ? !k.startsWith(pre) : k.includes("~")) continue;
+    remoteItems[v.id] = { ...v };
+  }
+  for (const [k, v] of Object.entries(remoteItems)) {
+    if (k === "prefs") { if (!state.prefs._u || (v.u || 0) > state.prefs._u) state.prefs = { ...state.prefs, ...v.v }; continue; }
+    const l = state.items[k]; if (!l || (v.u || 0) > (l.u || 0)) state.items[k] = v;
+  }
+  for (const [k, v] of Object.entries(state.items)) if (!remoteItems[k] || (v.u || 0) > (remoteItems[k].u || 0)) remote(k, v);
+  saveLocal();
+}
+export function exportAll() { return JSON.stringify({ profile: currentProfile()?.name, ...state }, null, 1); }
