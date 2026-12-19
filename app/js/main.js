@@ -1,5 +1,6 @@
 import * as D from "./data.js";
 import * as S from "./store.js";
+import * as A from "./account.js";
 import { $, $$, esc, modal, closeModal, toast, avatarHTML } from "./util.js";
 
 const views = {
@@ -108,13 +109,16 @@ export function appMenu() {
   const others = S.profiles().filter((p) => p.id !== me?.id);
   const body = modal("Profile & settings", `
     <div class="menu">
-      ${me ? `<section class="menu-me">${avatarHTML(me)}<span><b>${esc(me.name)}</b><small>Profile on this device</small></span></section>` : ""}
+      ${me ? `<section class="menu-me">${avatarHTML(me)}<span><b>${esc(me.name)}</b><small>${S.signedIn() ? "Profile in your account" : "Profile on this device"}</small></span></section>` : ""}
       ${others.length ? `<section><p class="lbl">Switch to</p><div class="menu-others">${others.map((p) => `<button class="menu-p" data-sw="${esc(p.id)}">${avatarHTML(p, "sm")}${esc(p.name)}</button>`).join("")}</div></section>` : ""}
-      <a class="menurow" href="#profiles"><span><b>Manage profiles</b><small>Add, rename or remove people on this device</small></span><i aria-hidden="true">›</i></a>
+      <a class="menurow" href="#profiles"><span><b>Manage profiles</b><small>${S.signedIn() ? "Add, rename or remove profiles in your account" : "Add, rename or remove people on this device"}</small></span><i aria-hidden="true">›</i></a>
+      ${A.available() ? (S.signedIn()
+        ? `<div class="menurow static"><span><b>Signed in</b><small>${esc(S.backend.email || "")} · profiles and libraries are saved to your account</small></span><button class="btn sm" data-act="signout">Sign out</button></div>`
+        : `<button class="menurow" data-act="signin"><span><b>Sign in</b><small>Keep your profiles safe and use them on any device</small></span><i aria-hidden="true">›</i></button>`) : ""}
       <section><p class="lbl">Theme</p><div class="seg wide" role="group" aria-label="Theme">${[["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]].map(([k, n]) => `<button data-th="${k}" aria-pressed="${th === k}">${n}</button>`).join("")}</div></section>
       <button class="menurow" data-act="canon"><span><b>Translation &amp; canon</b><small>${esc(D.META.translation.name)} · ${esc(canon().name)}</small></span><i aria-hidden="true">›</i></button>
       <button class="menurow" data-act="reading"><span><b>Reading settings</b><small>Text size, spacing, width</small></span><i aria-hidden="true">›</i></button>
-      <a class="menurow" href="#library"><span><b>My library</b><small>${S.backend.kind === "cloud" ? "Synced to your private Claude storage" : "Saved in this browser only"}</small></span><i aria-hidden="true">›</i></a>
+      <a class="menurow" href="#library"><span><b>My library</b><small>${S.backend.kind === "cloud" ? "Synced to your private Claude storage" : S.backend.kind === "account" ? "Saved to your account" : "Saved in this browser only"}</small></span><i aria-hidden="true">›</i></a>
       <a class="menurow" href="#canon"><span><b>About the canons</b><small>Compare Jewish, Protestant, Catholic and Orthodox Bibles</small></span><i aria-hidden="true">›</i></a>
     </div>`);
   body.addEventListener("click", async (e) => {
@@ -127,6 +131,8 @@ export function appMenu() {
     closeModal();
     if (a.dataset.act === "canon") chooseCanon();
     if (a.dataset.act === "reading") (await import("./reader.js")).settings();
+    if (a.dataset.act === "signin") (await import("./home.js")).signInDialog();
+    if (a.dataset.act === "signout") { await S.flushNow(); await A.signOut(); toast("Signed out"); location.hash = "profiles"; }
   });
 }
 function badge() { $("#trBadge").textContent = `${D.META.translation.id} · ${canon().name}`; }
@@ -144,6 +150,15 @@ export function applyPrefs() {
 async function start() {
   try { await D.init(); }
   catch (e) { $("#main").innerHTML = `<div class="wrap"><h2>Could not load the Bible data</h2><p>${esc(e.message)}</p></div>`; return; }
+  // Accounts (public site only). Runs before the first route so a sign-in link is finished first.
+  if (A.available()) {
+    try {
+      const u = await Promise.race([A.init(), new Promise((r) => setTimeout(() => r(null), 6000))]);
+      if (u) await S.useAccount(A.adapter(), u.email);
+      if (A.init.linkError) setTimeout(() => toast("That sign-in link has expired or was already used. Please request a new one."), 600);
+    } catch (e) { console.warn("accounts unavailable", e); }
+    A.onAuth(async (u) => { await S.useAccount(u ? A.adapter() : null, u?.email); go(); });
+  }
   applyPrefs(); badge();
   $("#trBadge").onclick = chooseCanon;
   AV_ICON = $("#menuBtn").innerHTML;

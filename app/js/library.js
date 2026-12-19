@@ -40,7 +40,7 @@ export async function library(main, args) {
   const counts = () => {
     const n = { bookmarks: S.list("bookmark").length, highlights: S.list("highlight").length, notes: S.list("note").length, collections: S.list("collection").length, saved: S.list("saved").length, plans: S.list("plan").length, history: S.historyList().length, progress: Object.keys(S.readMap()).length };
     for (const [k, v] of Object.entries(n)) { const el = main.querySelector(`[data-n="${k}"]`); if (el) el.textContent = v ? v : ""; }
-    $("#libStore").innerHTML = (S.backend.kind === "cloud" ? "Saved to your private Claude storage and synced across devices." : "Saved in this browser only.") + ` <button class="btn sm" id="exp">Export</button>`;
+    $("#libStore").innerHTML = (S.backend.kind === "cloud" ? "Saved to your private Claude storage and synced across devices." : S.backend.kind === "account" ? `Saved to your account (${esc(S.backend.email || "")}) and synced across devices.` : "Saved in this browser only.") + ` <button class="btn sm" id="exp">Export</button>`;
     $("#exp").onclick = exportDlg;
   };
   const draw = async () => {

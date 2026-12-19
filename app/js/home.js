@@ -1,6 +1,7 @@
 // Landing: "Who's reading?" profile picker (Netflix-style) and the Home dashboard.
 import * as D from "./data.js";
 import * as S from "./store.js";
+import * as A from "./account.js";
 import { $, $$, esc, fmtN, toast, modal, closeModal, avatarHTML, photoFromFile } from "./util.js";
 
 // Well-known passages for "Verse for today" (rotates daily; text comes from the Bible data).
@@ -40,7 +41,7 @@ export async function picker(main, args) {
   // Wait for them (briefly) so existing profiles are offered instead of the "new profile" form.
   if (!S.profiles().length && S.syncing()) {
     main.innerHTML = `<section class="who"><p class="muted">Loading profiles…</p></section>`;
-    await Promise.race([S.ready, new Promise((r) => setTimeout(r, 4000))]);
+    await Promise.race([S.whenReady(), new Promise((r) => setTimeout(r, 5000))]);
   }
   let shownWelcome = false;
   const off = S.onChange(() => {
@@ -53,13 +54,13 @@ export async function picker(main, args) {
     if (!ps.length) return welcome(main, next);
     main.innerHTML = `<section class="who">
       <h1>${manage ? "Manage profiles" : "Who’s reading?"}</h1>
-      <p class="muted">${manage ? "Tap a profile to rename it, change its colour or remove it." : "Each profile keeps its own bookmarks, highlights, notes, plans and settings on this device."}</p>
+      <p class="muted">${manage ? "Tap a profile to rename it, change its colour or remove it." : `Each profile keeps its own bookmarks, highlights, notes, plans and settings${S.signedIn() ? " in your account" : " on this device"}.`}</p>
       <ul class="who-grid" role="list">
         ${ps.map((p) => `<li><button class="who-tile${manage ? " editing" : ""}" data-p="${esc(p.id)}" aria-label="${manage ? "Edit" : "Open"} ${esc(p.name)}">${avatar(p, "xl")}${manage ? `<span class="who-edit" aria-hidden="true">✎</span>` : ""}<span class="who-name">${esc(p.name)}</span></button></li>`).join("")}
         ${!manage && ps.length < 8 ? `<li><button class="who-tile add" id="addP" aria-label="Add a profile"><span class="avatar xl plus" aria-hidden="true">+</span><span class="who-name">Add profile</span></button></li>` : ""}
       </ul>
       <button class="btn ${manage ? "primary" : ""}" id="manage">${manage ? "Done" : "Manage profiles"}</button>
-      <p class="faint small who-note">Profiles are for sharing a device, not for privacy: there is no password, and anyone using this browser can open them.</p>
+      ${accountNote()}
     </section>`;
     main.querySelector(".who-grid").onclick = (e) => {
       const t = e.target.closest("[data-p]");
@@ -67,6 +68,7 @@ export async function picker(main, args) {
       if (e.target.closest("#addP")) editDlg(null, draw);
     };
     $("#manage").onclick = () => { manage = !manage; draw(); };
+    wireAccount(main);
   };
   draw();
   return { title: "Who’s reading?", cleanup: () => { off(); gate(false); } };
@@ -79,9 +81,20 @@ function welcome(main, next) {
       <p class="lede">A reading and research companion: the text first, then the original Hebrew and Greek, the people and places, how passages echo one another, and how ideas develop — every source named, every uncertainty shown.</p>
 
     </div>
-    <form class="welcome-card" id="np" autocomplete="off">
-      <h2>Who’s reading?</h2>
-      <p class="small muted">Create a profile to keep your bookmarks, notes and reading plans. Others on this device can add their own.</p>
+    <div class="welcome-card">
+    ${A.available() && !S.signedIn() ? `<form id="si" autocomplete="on" class="signin">
+      <h2>Welcome</h2>
+      <p class="small muted">Sign in to keep your profiles, notes and reading plans safe and use them on any device. New here? The same link creates your account.</p>
+      <label class="lbl" for="sie">Email</label>
+      <input id="sie" type="email" required autocomplete="email" placeholder="you@example.com">
+      <button class="btn primary big" style="margin-top:12px">Email me a sign-in link</button>
+      <p class="small" id="sim" role="status" aria-live="polite"></p>
+    </form>
+    <div class="or"><span>or use it on this device only</span></div>` : ""}
+    ${S.signedIn() && S.deviceProfiles().length ? `<div class="copybox"><p class="small"><b>${S.deviceProfiles().length} profile${S.deviceProfiles().length === 1 ? "" : "s"} on this device</b> (${esc(S.deviceProfiles().map((p) => p.name).join(", "))}). Copy them into your account, with their libraries?</p><button class="btn primary" id="cpy">Copy into my account</button></div><div class="or"><span>or create a new profile</span></div>` : ""}
+    <form id="np" autocomplete="off"${A.available() && !S.signedIn() ? ` class="collapsed"` : ""}>
+      <h2>${S.signedIn() ? "Create your first profile" : "Who’s reading?"}</h2>
+      <p class="small muted">${S.signedIn() ? `Signed in as ${esc(S.backend.email || "")}. Add a profile for each person who reads with this account.` : "Create a profile to keep your bookmarks, notes and reading plans. Others on this device can add their own."}</p>
       <label class="lbl" for="pn">Your name</label>
       <input id="pn" required maxlength="24" placeholder="e.g. Sarah" autocomplete="given-name">
       <p class="lbl" style="margin-top:14px">Photo</p>
@@ -89,8 +102,11 @@ function welcome(main, next) {
       <p class="lbl" style="margin-top:14px">Colour</p>
       <div class="swatches" role="radiogroup" aria-label="Profile colour">${S.COLORS.map((c, i) => `<label><input type="radio" name="pc" value="${c}" ${i === 0 ? "checked" : ""}><span style="--av:${c}"></span></label>`).join("")}</div>
       <button class="btn primary big" style="margin-top:18px">Start reading</button>
-      <p class="faint small" style="margin-top:12px">No account or password. Profiles are kept in the browser where they were made, so one created in another browser or on another device won’t appear here.</p>
+      <p class="faint small" style="margin-top:12px">${S.signedIn() ? "Saved to your account." : "No account or password. Profiles are kept in the browser where they were made, so one created in another browser or on another device won’t appear here."}</p>
     </form>
+    ${A.available() && !S.signedIn() ? `<button class="btn big" id="devOnly">Create a profile on this device</button>` : ""}
+    ${S.signedIn() ? `<p class="faint small" style="margin-top:14px">Not you? <button class="linkbtn" data-signout>Sign out</button></p>` : ""}
+    </div>
     <ul class="welcome-points">
         <li><b>Read</b><span>Any book and chapter across Jewish, Protestant, Catholic and Orthodox canons.</span></li>
         <li><b>Study</b><span>Tap a verse for context, original words, connections and notes.</span></li>
@@ -98,12 +114,52 @@ function welcome(main, next) {
       </ul>
   </section>`;
   const getPhoto = photoField($("#np"), null);
-  $("#pn").focus();
+  if ($("#sie")) $("#sie").focus(); else $("#pn").focus();
+  $("#devOnly")?.addEventListener("click", (e) => { $("#np").classList.remove("collapsed"); e.target.remove(); $("#pn").focus(); });
+  $("#si")?.addEventListener("submit", (e) => { e.preventDefault(); sendLink($("#sie").value, $("#sim"), $("#si")); });
+  $("#cpy")?.addEventListener("click", async (e) => {
+    e.target.disabled = true; e.target.textContent = "Copying…";
+    try { const n = await S.copyDeviceProfiles(); toast(`Copied ${n} profile${n === 1 ? "" : "s"} into your account`); }
+    catch (err) { toast("Couldn’t copy: " + (err.message || err)); e.target.disabled = false; }
+  });
+  wireAccount(main);
   $("#np").onsubmit = (e) => {
     e.preventDefault();
     const p = S.createProfile($("#pn").value, main.querySelector("input[name=pc]:checked")?.value, getPhoto());
     S.switchProfile(p.id); gate(false); goTo(next);
   };
+}
+
+// ---------------- accounts (public site) ----------------
+function accountNote() {
+  if (S.signedIn()) return `<p class="faint small who-note">Signed in as ${esc(S.backend.email || "")} · <button class="linkbtn" data-signout>Sign out</button></p>`;
+  if (A.available()) return `<p class="small who-note">These profiles are saved in this browser only. <button class="linkbtn" data-signin>Sign in</button> to keep them safe and use them on any device.</p>`;
+  return `<p class="faint small who-note">Profiles are for sharing a device, not for privacy: there is no password, and anyone using this browser can open them.</p>`;
+}
+function wireAccount(root) {
+  root.querySelectorAll("[data-signin]").forEach((b) => (b.onclick = () => signInDialog()));
+  root.querySelectorAll("[data-signout]").forEach((b) => (b.onclick = async () => { await S.flushNow(); await A.signOut(); toast("Signed out"); }));
+}
+async function sendLink(email, msg, form) {
+  email = String(email || "").trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = "Please enter a valid email address."; return; }
+  const btn = form.querySelector("button"); btn.disabled = true; msg.textContent = "Sending…";
+  try {
+    await A.sendLink(email);
+    form.innerHTML = `<h2>Check your email</h2><p>We sent a sign-in link to <b>${esc(email)}</b>. Open it on this device or any other to sign in. It works once and expires after an hour.</p><p class="faint small">Nothing there after a minute? Check your spam folder, or <button type="button" class="linkbtn" id="again">send another link</button>.</p>`;
+    form.querySelector("#again").onclick = () => { closeModal(); signInDialog(email); };
+  } catch (e) { msg.textContent = e.message || "Couldn’t send the link. Please try again."; btn.disabled = false; }
+}
+export function signInDialog(prefill = "") {
+  const body = modal("Sign in", `<form id="sid" autocomplete="on">
+    <p class="small muted">We’ll email you a link that signs you in — no password needed. New here? The same link creates your account. Your profiles and libraries are then saved to your account and available on any device.</p>
+    <label class="lbl" for="side">Email</label><input id="side" type="email" required autocomplete="email" value="${esc(prefill)}" placeholder="you@example.com" style="width:100%">
+    <button class="btn primary big" style="margin-top:12px">Email me a sign-in link</button>
+    <p class="small" id="sidm" role="status" aria-live="polite"></p>
+    ${S.profiles().length && !S.signedIn() ? `<p class="faint small">After signing in you can copy this device’s profiles into your account.</p>` : ""}
+  </form>`);
+  $("#side", body).focus();
+  $("#sid", body).onsubmit = (e) => { e.preventDefault(); sendLink($("#side", body).value, $("#sidm", body), $("#sid", body)); };
 }
 
 function editDlg(id, done) {
