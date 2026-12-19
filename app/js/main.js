@@ -187,5 +187,6 @@ async function start() {
   go();
   S.connect();
   import("./chat.js").then((m) => m.initChat());
+  import("./select.js").then((m) => m.watchSelects());
 }
 start();
