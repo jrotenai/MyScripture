@@ -150,12 +150,13 @@ export function applyPrefs() {
 async function start() {
   try { await D.init(); }
   catch (e) { $("#main").innerHTML = `<div class="wrap"><h2>Could not load the Bible data</h2><p>${esc(e.message)}</p></div>`; return; }
-  // Accounts (public site only). Runs before the first route so a sign-in link is finished first.
+  // Accounts (public site only). Runs before the first route so an emailed confirmation or reset link is finished first.
   if (A.available()) {
     try {
       const u = await Promise.race([A.init(), new Promise((r) => setTimeout(() => r(null), 6000))]);
       if (u) await S.useAccount(A.adapter(), u.email);
-      if (A.init.linkError) setTimeout(() => toast("That sign-in link has expired or was already used. Please request a new one."), 600);
+      if (A.init.linkError) setTimeout(() => toast("That link has expired or was already used. Please request a new one."), 600);
+      if (u && A.init.recovery) setTimeout(async () => (await import("./home.js")).setPasswordDialog(), 400);
     } catch (e) { console.warn("accounts unavailable", e); }
     A.onAuth(async (u) => { await S.useAccount(u ? A.adapter() : null, u?.email); go(); });
   }

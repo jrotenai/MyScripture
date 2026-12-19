@@ -20,13 +20,14 @@ function loadLib() {
   });
 }
 
-// Start auth. Returns the signed-in user, or null. Finishes a sign-in link the person just opened.
+// Start auth. Returns the signed-in user, or null. Also finishes a confirmation or password-reset link the person just opened.
 export async function init() {
   if (!available()) return null;
   const lib = await loadLib();
   // The link from the email returns with tokens in the address (#access_token=… or ?code=…);
   // the client reads them, then we tidy the address so the app's own routes are unaffected.
   const fromLink = /access_token=|[?&]code=|error_description=/.test(location.href);
+  init.recovery = /type=recovery/.test(location.href); // arrived from a "reset your password" email
   const linkError = /error_description=([^&]+)/.exec(location.href)?.[1];
   client = lib.createClient(SUPABASE.url, SUPABASE.key, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "scripture.auth" },
@@ -42,10 +43,36 @@ export async function init() {
   return session?.user || null;
 }
 
-export async function sendLink(email) {
-  if (!client) throw new Error("Sign-in isn't available right now.");
-  const { error } = await client.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
-  if (error) throw new Error(/rate|security purposes|too many/i.test(error.message) ? "Too many sign-in emails were sent recently. Please wait a few minutes and try again." : error.message);
+// ---- email + password
+const here = () => location.origin + location.pathname;
+function friendly(error) {
+  const m = String(error?.message || error || "");
+  if (/invalid login credentials/i.test(m)) return "That email and password don’t match. Check them and try again.";
+  if (/already registered|already exists/i.test(m)) return "An account with this email already exists. Sign in instead.";
+  if (/email not confirmed/i.test(m)) return "Please confirm your email address first. Check your inbox for the confirmation email.";
+  if (/rate|security purposes|too many/i.test(m)) return "Too many attempts. Please wait a few minutes and try again.";
+  if (/password/i.test(m) && /(weak|short|at least|characters)/i.test(m)) return "Please choose a longer password (at least 8 characters).";
+  if (/fetch|network/i.test(m)) return "Couldn’t reach the server. Check your connection and try again.";
+  return m || "Something went wrong. Please try again.";
+}
+const need = () => { if (!client) throw new Error("Accounts aren’t available right now."); };
+export async function signIn(email, password) {
+  need(); const { error } = await client.auth.signInWithPassword({ email, password }); if (error) throw new Error(friendly(error));
+}
+// Returns { confirm: true } when the project asks new users to confirm their email first.
+export async function signUp(email, password) {
+  need();
+  const { data, error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: here() } });
+  if (error) throw new Error(friendly(error));
+  // Supabase answers an existing, confirmed address with an empty identities list instead of an error
+  if (data.user && Array.isArray(data.user.identities) && !data.user.identities.length) throw new Error(friendly("already registered"));
+  return { confirm: !data.session };
+}
+export async function sendReset(email) {
+  need(); const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: here() }); if (error) throw new Error(friendly(error));
+}
+export async function setPassword(password) {
+  need(); const { error } = await client.auth.updateUser({ password }); if (error) throw new Error(friendly(error));
 }
 export async function signOut() { if (client) await client.auth.signOut(); }
 

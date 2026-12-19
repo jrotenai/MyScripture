@@ -82,14 +82,11 @@ function welcome(main, next) {
 
     </div>
     <div class="welcome-card">
-    ${A.available() && !S.signedIn() ? `<form id="si" autocomplete="on" class="signin">
+    ${A.available() && !S.signedIn() ? `<div class="signin">
       <h2>Welcome</h2>
-      <p class="small muted">Sign in to keep your profiles, notes and reading plans safe and use them on any device. New here? The same link creates your account.</p>
-      <label class="lbl" for="sie">Email</label>
-      <input id="sie" type="email" required autocomplete="email" placeholder="you@example.com">
-      <button class="btn primary big" style="margin-top:12px">Email me a sign-in link</button>
-      <p class="small" id="sim" role="status" aria-live="polite"></p>
-    </form>
+      <p class="small muted">Sign in to keep your profiles, notes and reading plans safe and use them on any device.</p>
+      <div id="authHere"></div>
+    </div>
     <div class="or"><span>or use it on this device only</span></div>` : ""}
     ${S.signedIn() && S.deviceProfiles().length ? `<div class="copybox"><p class="small"><b>${S.deviceProfiles().length} profile${S.deviceProfiles().length === 1 ? "" : "s"} on this device</b> (${esc(S.deviceProfiles().map((p) => p.name).join(", "))}). Copy them into your account, with their libraries?</p><button class="btn primary" id="cpy">Copy into my account</button></div><div class="or"><span>or create a new profile</span></div>` : ""}
     <form id="np" autocomplete="off"${A.available() && !S.signedIn() ? ` class="collapsed"` : ""}>
@@ -114,9 +111,8 @@ function welcome(main, next) {
       </ul>
   </section>`;
   const getPhoto = photoField($("#np"), null);
-  if ($("#sie")) $("#sie").focus(); else $("#pn").focus();
+  if ($("#authHere")) authForm($("#authHere")); else $("#pn").focus();
   $("#devOnly")?.addEventListener("click", (e) => { $("#np").classList.remove("collapsed"); e.target.remove(); $("#pn").focus(); });
-  $("#si")?.addEventListener("submit", (e) => { e.preventDefault(); sendLink($("#sie").value, $("#sim"), $("#si")); });
   $("#cpy")?.addEventListener("click", async (e) => {
     e.target.disabled = true; e.target.textContent = "Copying…";
     try { const n = await S.copyDeviceProfiles(); toast(`Copied ${n} profile${n === 1 ? "" : "s"} into your account`); }
@@ -140,26 +136,76 @@ function wireAccount(root) {
   root.querySelectorAll("[data-signin]").forEach((b) => (b.onclick = () => signInDialog()));
   root.querySelectorAll("[data-signout]").forEach((b) => (b.onclick = async () => { await S.flushNow(); await A.signOut(); toast("Signed out"); }));
 }
-async function sendLink(email, msg, form) {
-  email = String(email || "").trim();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = "Please enter a valid email address."; return; }
-  const btn = form.querySelector("button"); btn.disabled = true; msg.textContent = "Sending…";
-  try {
-    await A.sendLink(email);
-    form.innerHTML = `<h2>Check your email</h2><p>We sent a sign-in link to <b>${esc(email)}</b>. Open it on this device or any other to sign in. It works once and expires after an hour.</p><p class="faint small">Nothing there after a minute? Check your spam folder, or <button type="button" class="linkbtn" id="again">send another link</button>.</p>`;
-    form.querySelector("#again").onclick = () => { closeModal(); signInDialog(email); };
-  } catch (e) { msg.textContent = e.message || "Couldn’t send the link. Please try again."; btn.disabled = false; }
+// One form for signing in and creating an account (email and password).
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+function authForm(host, { mode = "in", email = "" } = {}) {
+  const draw = () => {
+    const up = mode === "up", fp = mode === "forgot";
+    host.innerHTML = `
+      ${fp ? "" : `<div class="seg wide authtabs" role="tablist" aria-label="Account"><button type="button" role="tab" data-m="in" aria-selected="${!up}">Sign in</button><button type="button" role="tab" data-m="up" aria-selected="${up}">Create account</button></div>`}
+      <form class="authform" novalidate>
+        ${fp ? `<p class="small">Enter your account’s email address and we’ll send you a link to set a new password.</p>` : ""}
+        <label class="lbl" for="au-e">Email</label>
+        <input id="au-e" type="email" required autocomplete="email" inputmode="email" value="${esc(email)}" placeholder="you@example.com">
+        ${fp ? "" : `<label class="lbl" for="au-p">Password</label>
+        <div class="pwrow"><input id="au-p" type="password" required minlength="8" autocomplete="${up ? "new-password" : "current-password"}" placeholder="${up ? "At least 8 characters" : "Your password"}"><button type="button" class="pwshow" aria-label="Show password">Show</button></div>`}
+        ${up ? `<label class="lbl" for="au-p2">Confirm password</label><input id="au-p2" type="password" required minlength="8" autocomplete="new-password" placeholder="Type it again">` : ""}
+        <button class="btn primary big">${fp ? "Send reset link" : up ? "Create account" : "Sign in"}</button>
+        <p class="small authmsg" role="status" aria-live="polite"></p>
+        ${mode === "in" ? `<p class="small authalt"><button type="button" class="linkbtn" data-m="forgot">Forgot password?</button></p>` : ""}
+        ${fp ? `<p class="small authalt"><button type="button" class="linkbtn" data-m="in">Back to sign in</button></p>` : ""}
+      </form>`;
+    host.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => { email = $("#au-e", host).value; mode = b.dataset.m; draw(); $(mode === "forgot" || !email ? "#au-e" : "#au-p", host)?.focus(); }));
+    host.querySelector(".pwshow")?.addEventListener("click", (e) => {
+      const show = e.target.textContent === "Show";
+      host.querySelectorAll("input[type=password],input[data-pw]").forEach((i) => { i.type = show ? "text" : "password"; i.dataset.pw = "1"; });
+      e.target.textContent = show ? "Hide" : "Show"; e.target.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    });
+    host.querySelector("form").onsubmit = async (e) => {
+      e.preventDefault();
+      const msg = $(".authmsg", host), btn = host.querySelector(".btn.primary");
+      const say = (t, kind = "err") => { msg.textContent = t; msg.className = "small authmsg " + kind; };
+      const em = $("#au-e", host).value.trim(), pw = $("#au-p", host)?.value || "", pw2 = $("#au-p2", host)?.value || "";
+      if (!EMAIL_RE.test(em)) { say("Please enter a valid email address."); return; }
+      if (mode !== "forgot" && pw.length < 8) { say(mode === "up" ? "Please choose a password of at least 8 characters." : "Please enter your password."); return; }
+      if (mode === "up" && pw !== pw2) { say("The two passwords don’t match."); return; }
+      btn.disabled = true; say(mode === "forgot" ? "Sending…" : mode === "up" ? "Creating your account…" : "Signing in…", "");
+      try {
+        if (mode === "in") { await A.signIn(em, pw); say("Signed in.", "ok"); }
+        else if (mode === "up") {
+          const r = await A.signUp(em, pw);
+          if (r.confirm) { email = em; host.innerHTML = `<p class="small"><b>Check your email.</b> We sent a confirmation link to ${esc(em)}. Open it, then come back and sign in.</p><p class="small"><button type="button" class="linkbtn" id="toIn">Go to sign in</button></p>`; $("#toIn", host).onclick = () => { mode = "in"; draw(); }; return; }
+          say("Account created.", "ok");
+        } else {
+          await A.sendReset(em);
+          host.innerHTML = `<p class="small"><b>Check your email.</b> If there’s an account for ${esc(em)}, we’ve sent a link to set a new password. It expires after an hour.</p><p class="small"><button type="button" class="linkbtn" id="toIn">Back to sign in</button></p>`;
+          $("#toIn", host).onclick = () => { email = em; mode = "in"; draw(); }; return;
+        }
+      } catch (err) { say(err.message); btn.disabled = false; }
+    };
+  };
+  draw();
 }
-export function signInDialog(prefill = "") {
-  const body = modal("Sign in", `<form id="sid" autocomplete="on">
-    <p class="small muted">We’ll email you a link that signs you in, so there’s no password to remember. New here? The same link creates your account. Your profiles and libraries are then saved to your account and available on any device.</p>
-    <label class="lbl" for="side">Email</label><input id="side" type="email" required autocomplete="email" value="${esc(prefill)}" placeholder="you@example.com" style="width:100%">
-    <button class="btn primary big" style="margin-top:12px">Email me a sign-in link</button>
-    <p class="small" id="sidm" role="status" aria-live="polite"></p>
-    ${S.profiles().length && !S.signedIn() ? `<p class="faint small">After signing in you can copy this device’s profiles into your account.</p>` : ""}
-  </form>`);
-  $("#side", body).focus();
-  $("#sid", body).onsubmit = (e) => { e.preventDefault(); sendLink($("#side", body).value, $("#sidm", body), $("#sid", body)); };
+export function signInDialog(prefill = "", mode = "in") {
+  const body = modal("Sign in", `<div id="authDlg"></div>
+    <p class="faint small" style="margin-top:14px">Your profiles, notes and reading plans are saved to your account and available on any device.${S.profiles().length && !S.signedIn() ? " After signing in you can copy this device’s profiles into your account." : ""}</p>`);
+  authForm($("#authDlg", body), { mode, email: prefill });
+  $("#au-e", body).focus();
+}
+// After opening a "reset your password" email
+export function setPasswordDialog() {
+  const body = modal("Set a new password", `<form id="spf" novalidate>
+    <label class="lbl" for="sp1">New password</label><input id="sp1" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" style="width:100%">
+    <label class="lbl" for="sp2" style="margin-top:10px;display:block">Confirm new password</label><input id="sp2" type="password" minlength="8" autocomplete="new-password" style="width:100%">
+    <button class="btn primary big" style="margin-top:14px">Save new password</button>
+    <p class="small authmsg" role="status" aria-live="polite"></p></form>`);
+  $("#sp1", body).focus();
+  $("#spf", body).onsubmit = async (e) => {
+    e.preventDefault(); const m = $(".authmsg", body), a = $("#sp1", body).value, b = $("#sp2", body).value;
+    if (a.length < 8) { m.textContent = "Please choose a password of at least 8 characters."; m.className = "small authmsg err"; return; }
+    if (a !== b) { m.textContent = "The two passwords don’t match."; m.className = "small authmsg err"; return; }
+    try { await A.setPassword(a); closeModal(); toast("Password updated"); } catch (err) { m.textContent = err.message; m.className = "small authmsg err"; }
+  };
 }
 
 function editDlg(id, done) {
@@ -230,7 +276,7 @@ export async function home(main) {
         <a href="#places"><b>Places</b><span>An interactive map of the biblical world.</span></a>
         <a href="#timeline"><b>Timeline</b><span>Events and when each book was written, with certainty shown.</span></a>
         <a href="#themes"><b>Themes</b><span>Trace covenant, resurrection, wisdom and more.</span></a>
-        <a href="#languages"><b>Original languages</b><span>Every Hebrew and Greek word, with lexicon and concordance.</span></a>
+        <a href="#languages"><b>Languages</b><span>Every Hebrew and Greek word, with lexicon and concordance.</span></a>
         <a href="#manuscripts"><b>Manuscripts</b><span>Dead Sea Scrolls, Septuagint, codices and variants.</span></a>
       </div>
     </section>

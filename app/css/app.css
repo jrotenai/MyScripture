@@ -93,8 +93,8 @@ main{flex:1;outline:none}
 .btn[aria-pressed=true]{background:var(--goldbg);border-color:var(--gold);color:var(--goldtx)}
 .btn:disabled{opacity:.5;cursor:default}
 .icon{width:40px;padding:0;justify-content:center}
-input:not([type]),input[type=text],input[type=search],input[type=email],input[type=number],select,textarea{border:1px solid var(--rule);background:var(--field);border-radius:10px;padding:8px 12px;font-size:16px;min-height:42px;color:var(--ink);transition:border-color .12s,box-shadow .12s}
-input:not([type]):focus,input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[type=number]:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
+input:not([type]),input[type=text],input[type=search],input[type=email],input[type=password],input[type=number],select,textarea{border:1px solid var(--rule);background:var(--field);border-radius:10px;padding:8px 12px;font-size:16px;min-height:42px;color:var(--ink);transition:border-color .12s,box-shadow .12s}
+input:not([type]):focus,input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[type=password]:focus,input[type=number]:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
 ::placeholder{color:var(--faint);opacity:1}
 textarea{width:100%;min-height:96px;resize:vertical;line-height:1.5}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -633,3 +633,19 @@ body.gate #chatFab,.zen #chatFab{display:none}
   .welcome-hero,.welcome-points{padding-inline:calc(var(--card-pad) + 1px)}
   .welcome-card{padding:var(--card-pad)}
 }
+/* account form */
+.authtabs{margin:14px 0 4px}
+.authform{display:flex;flex-direction:column}
+.authform .lbl{margin-top:12px}
+.authform input{width:100%;min-height:48px;font-size:16px;margin-top:6px}
+.authform .btn.big{margin-top:16px}
+.pwrow{position:relative}
+.pwrow input{padding-right:64px}
+.pwshow{position:absolute;right:6px;top:calc(50% + 3px);transform:translateY(-50%);border:0;background:none;color:var(--goldtx);font:500 13.5px var(--sans);cursor:pointer;padding:6px 8px;border-radius:6px}
+.authmsg{margin:10px 0 0;color:var(--soft)}
+.authmsg.err{color:var(--t-prophecy)}
+.authmsg:empty{display:none}
+.authmsg.ok{color:var(--t-reference)}
+.authalt{margin:10px 0 0;text-align:center}
+
+.authtabs button[aria-selected=true]{background:var(--goldbg);color:var(--goldtx)}

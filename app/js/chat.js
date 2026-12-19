@@ -186,7 +186,7 @@ async function drawGroup() {
   }
   if (!S.signedIn()) {
     form.hidden = true;
-    body.innerHTML = `<div class="chat-empty"><p class="chat-hello">Join the conversation</p><p class="small muted">The group chat is one open room for everyone who uses Scripture. Sign in to read and post. We’ll email you a link; there’s no password.</p><button class="btn primary" id="chatSignin">Sign in</button></div>`;
+    body.innerHTML = `<div class="chat-empty"><p class="chat-hello">Join the conversation</p><p class="small muted">The group chat is one open room for everyone who uses Scripture. Sign in or create an account to read and post.</p><button class="btn primary" id="chatSignin">Sign in</button></div>`;
     $("#chatSignin").onclick = async () => (await import("./home.js")).signInDialog();
     return;
   }
