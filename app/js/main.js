@@ -185,5 +185,6 @@ async function start() {
   S.onChange(() => applyPrefs());
   go();
   S.connect();
+  import("./chat.js").then((m) => m.initChat());
 }
 start();

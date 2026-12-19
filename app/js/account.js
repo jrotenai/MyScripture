@@ -80,3 +80,24 @@ export function adapter() {
     async delProfile(p) { const { error } = await client.from("reader_profiles").delete().match({ user_id: uid, id: p }); if (error) throw error; }, // items go with it (on delete cascade)
   };
 }
+
+// ---- group chat (one open room for everyone signed in)
+const CHAT_COLS = "id,user_id,author_name,author_color,body,created_at";
+export async function chatHistory(limit = 100) {
+  const { data, error } = await client.from("chat_messages").select(CHAT_COLS).order("created_at", { ascending: false }).limit(limit);
+  if (error) throw error; return data.reverse();
+}
+export async function chatPost(name, color, body) {
+  const { data, error } = await client.from("chat_messages").insert({ author_name: name, author_color: color || null, body }).select(CHAT_COLS).single();
+  if (error) throw new Error(/too quickly/.test(error.message) ? "You’re posting too quickly. Please wait a moment." : error.message);
+  return data;
+}
+export async function chatDelete(id) { const { error } = await client.from("chat_messages").delete().eq("id", id); if (error) throw error; }
+// live updates: onInsert(row), onDelete(id). Returns an unsubscribe function.
+export function chatSubscribe(onInsert, onDelete) {
+  const ch = client.channel("group-chat")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages" }, (p) => onInsert(p.new))
+    .on("postgres_changes", { event: "DELETE", schema: "public", table: "chat_messages" }, (p) => onDelete(p.old?.id))
+    .subscribe();
+  return () => client.removeChannel(ch);
+}
