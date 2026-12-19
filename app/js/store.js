@@ -140,7 +140,13 @@ async function flush() {
     } catch (e) { console.warn("save failed", e); backend.error = String(e?.message || e); }
   }
 }
+// Resolves once synced profiles (inside Claude) have loaded, or straight away elsewhere.
+let readyDone; export const ready = new Promise((r) => (readyDone = r));
+export const syncing = () => !!window.claude?.use;
 export async function connect() {
+  try { return await connectInner(); } finally { readyDone(); }
+}
+async function connectInner() {
   try {
     const use = window.claude?.use; if (!use) return;
     const [d, u] = await Promise.all([use("db"), use("user")]);

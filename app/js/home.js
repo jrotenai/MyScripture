@@ -36,8 +36,20 @@ export async function picker(main, args) {
   const next = args?.[0] && !/^#?(home|profiles)?$/.test(args[0]) ? args[0] : "#home";
   gate(true);
   let manage = false;
+  // Inside Claude, profiles saved to the person's Claude storage load a moment after the page.
+  // Wait for them (briefly) so existing profiles are offered instead of the "new profile" form.
+  if (!S.profiles().length && S.syncing()) {
+    main.innerHTML = `<section class="who"><p class="muted">Loading profiles…</p></section>`;
+    await Promise.race([S.ready, new Promise((r) => setTimeout(r, 4000))]);
+  }
+  let shownWelcome = false;
+  const off = S.onChange(() => {
+    // profiles arrived after the welcome form was shown: switch to the picker if nothing was typed yet
+    if (shownWelcome && S.profiles().length && !main.querySelector("#pn")?.value) draw();
+  });
   const draw = () => {
     const ps = S.profiles();
+    shownWelcome = !ps.length;
     if (!ps.length) return welcome(main, next);
     main.innerHTML = `<section class="who">
       <h1>${manage ? "Manage profiles" : "Who’s reading?"}</h1>
@@ -57,7 +69,7 @@ export async function picker(main, args) {
     $("#manage").onclick = () => { manage = !manage; draw(); };
   };
   draw();
-  return { title: "Who’s reading?", cleanup: () => gate(false) };
+  return { title: "Who’s reading?", cleanup: () => { off(); gate(false); } };
 }
 
 function welcome(main, next) {
