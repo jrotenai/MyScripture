@@ -17,14 +17,15 @@
   --hl-rose:light-dark(#f9dcd6,#3f2421);
   --hl-sky:light-dark(#d9e7f8,#1c2c43);
   --sel:light-dark(#dfe7f6,#243152);
-  --t-quotation:light-dark(#8a6416,#e0bd6e);
+  --t-quotation:light-dark(#6f6a1a,#d3cc78);
   --t-reference:light-dark(#47662b,#a6c483);
   --t-allusion:light-dark(#6d4a8a,#c7a8e6);
   --t-thematic:light-dark(#2d6680,#8dc0d8);
-  --t-prophecy:light-dark(#a1402e,#ee9f8c);
+  --t-prophecy:light-dark(#9a5a12,#e9ad6a);
   --t-historical:light-dark(#566070,#b4bccb);
   --t-development:light-dark(#22695a,#86cdb9);
   --t-xref:light-dark(#99a0ad,#636b78);
+  --danger:light-dark(#b0392b,#f0a092);
   --shadow:light-dark(rgba(15,22,35,.10),rgba(0,0,0,.45));
   --serif:"Literata",Georgia,"Times New Roman",serif;
   --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -109,7 +110,7 @@ a.chip:hover{color:var(--ink);border-color:var(--gold)}
 .tag.ai{background:light-dark(#e3e0ef,#262338);color:light-dark(#4a4375,#b9b1e6)}
 .tag.ed{background:light-dark(#e6ecdd,#222c1c);color:light-dark(#46592f,#b4cb94)}
 .tag.data{background:light-dark(#eceef2,#22262e);color:var(--soft)}
-.tag.warn{background:light-dark(#f4dfd6,#3a231c);color:light-dark(#8a3d24,#e8a88f)}
+.tag.warn{background:light-dark(#f6ecd6,#30281a);color:light-dark(#7a5410,#e2bf7a)}
 .conf{font:500 12px var(--sans);padding:2px 7px;border-radius:5px;border:1px solid currentColor;white-space:nowrap}
 .conf-explicit{color:var(--t-reference)}.conf-widely-recognized{color:var(--t-thematic)}.conf-plausible{color:var(--t-allusion)}.conf-debated{color:var(--t-prophecy)}.conf-thematic{color:var(--t-historical)}
 .ttype{font:600 12px var(--sans);white-space:nowrap}
@@ -205,7 +206,7 @@ hr{border:0;border-top:1px solid var(--rule);margin:22px 0}
 .answer p{margin:0 0 .7em}
 .answer ul{margin:0 0 .7em;padding-left:1.2em}
 .cite{font-weight:600;white-space:nowrap}
-.cite.bad{color:var(--t-prophecy);text-decoration:line-through dotted}
+.cite.bad{color:var(--danger);text-decoration:line-through dotted}
 .src{font-size:12.5px;padding:1px 6px;border-radius:5px;background:var(--bg);border:1px solid var(--rule);color:var(--soft)}
 .qa{border-top:1px solid var(--rule);padding-top:12px;margin-top:12px}
 .qa .q{font-weight:600;margin-bottom:6px}
@@ -445,8 +446,8 @@ td.n{color:var(--faint)}
 .avatar.xl{width:clamp(96px,24vw,132px);height:clamp(96px,24vw,132px);border-radius:22px;font:500 clamp(34px,8vw,46px) var(--serif)}
 .avatar.plus{background:transparent;color:var(--soft);border:2px dashed var(--rule);font:300 52px var(--sans)}
 .menubtn.signed{background:var(--av);color:#fff;border-color:transparent;border-radius:11px;font:600 14px var(--sans)}
-.btn.danger{color:var(--t-prophecy);border-color:color-mix(in srgb,var(--t-prophecy) 40%,var(--rule))}
-.btn.danger[data-armed="1"]{background:var(--t-prophecy);color:#fff;border-color:var(--t-prophecy)}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,var(--rule))}
+.btn.danger[data-armed="1"]{background:var(--danger);color:#fff;border-color:var(--danger)}
 .btn.big{min-height:52px;font-size:16.5px;justify-content:center;width:100%}
 /* gate: picker/welcome take the whole screen */
 body.gate #nav,body.gate #jump,body.gate #trBadge,body.gate #menuBtn,body.gate claude-share,body.gate #tabbar,body.gate #sampleBanner,body.gate #foot{display:none!important}
@@ -619,7 +620,7 @@ body.gate #chatFab,.zen #chatFab{display:none}
 .gmsg.mine .gmeta{text-align:right;margin:0 4px 2px 0}
 .gmsg.mine .gbody{background:var(--ink);color:var(--bg);border-color:var(--ink);border-bottom-left-radius:16px;border-bottom-right-radius:6px}
 .gdel{all:unset;cursor:pointer;color:var(--faint);text-decoration:underline;margin-left:4px}
-.gdel[data-armed="1"]{color:var(--t-prophecy)}
+.gdel[data-armed="1"]{color:var(--danger)}
 @media(max-width:860px){#chatFab{bottom:calc(66px + env(safe-area-inset-bottom,0px));right:16px;width:54px;height:54px}}
 @media(max-width:600px){
   #chatPanel{inset:0;width:auto;height:auto;border-radius:0;border:0;transform-origin:bottom center;transform:translateY(24px)}
@@ -643,7 +644,7 @@ body.gate #chatFab,.zen #chatFab{display:none}
 .pwrow input{padding-right:64px}
 .pwshow{position:absolute;right:6px;top:calc(50% + 3px);transform:translateY(-50%);border:0;background:none;color:var(--goldtx);font:500 13.5px var(--sans);cursor:pointer;padding:6px 8px;border-radius:6px}
 .authmsg{margin:10px 0 0;color:var(--soft)}
-.authmsg.err{color:var(--t-prophecy)}
+.authmsg.err{color:var(--danger)}
 .authmsg:empty{display:none}
 .authmsg.ok{color:var(--t-reference)}
 .authalt{margin:10px 0 0;text-align:center}
@@ -673,3 +674,30 @@ body.gate #chatFab,.zen #chatFab{display:none}
 .xsel-opt.dis{opacity:.45;cursor:default}
 @media(pointer:coarse){.xsel-opt{min-height:44px}}
 @media (prefers-reduced-motion:reduce){.xsel-list,.xsel-chev{transition:none}}
+
+/* passage preview (people and places) */
+.ppv{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:16px 18px;margin:0 0 22px;box-shadow:0 1px 2px var(--shadow)}
+.ppv[hidden]{display:none}
+.ppv-head{display:flex;justify-content:space-between;align-items:center}
+.ppv-head .lbl{margin:0}
+.ppv h3{margin:4px 0 8px;font-size:22px}.ppv h3 a{color:var(--ink);text-decoration:none}.ppv h3 a:hover{color:var(--goldtx)}
+.ppv-text p{margin:0 0 6px;font:17px/1.6 var(--serif)}
+.ppv-text p.ctx{color:var(--soft);font-size:15.5px}
+.ppv-text sup{font:600 11px var(--sans);color:var(--goldtx);margin-right:2px}
+.ppv-text mark{background:var(--hl-gold);color:inherit;border-radius:2px;padding:0 1px}
+.ppv-nav{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.ppv-nav .btn:disabled{opacity:.4;cursor:default}
+.ppv-x{border:0;background:none;font-size:22px;line-height:1;color:var(--soft);cursor:pointer;padding:2px 6px;border-radius:6px}
+.chip[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pgroup .ppv{margin:4px 0 14px}
+@media(min-width:901px){.stickycol{position:sticky;top:calc(var(--top) + 16px);align-self:start}}
+/* search: results use the full width until there are research results to show beside them */
+.side:has(> #research:empty){grid-template-columns:minmax(0,1fr)}
+.ppv{scroll-margin:80px 0 110px}
+/* tiles: separate cards, so a short last row leaves clean space (no grey filler) */
+.tiles{gap:12px;background:none;border:0;border-radius:0;overflow:visible}
+.tiles a,.tiles .tile{border:1px solid var(--rule);border-radius:14px;box-shadow:0 1px 2px var(--shadow);transition:border-color .12s,background .12s}
+.tiles a:hover,.tiles .tile:hover{border-color:color-mix(in srgb,var(--gold) 50%,var(--rule))}
+@media(max-width:760px){.home-tiles{gap:10px}}
+.stats{gap:12px;background:none;border:0;border-radius:0;overflow:visible}
+.stats a{border:1px solid var(--rule);border-radius:14px;box-shadow:0 1px 2px var(--shadow)}

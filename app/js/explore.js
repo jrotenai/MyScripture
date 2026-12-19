@@ -8,12 +8,54 @@ function grouped(p) {
   // passages grouped by book; the first group opens. Very frequent names list only their first 300 verses.
   const by = new Map(); for (const k of p.refs) { const b = k.split(".")[0]; if (!by.has(b)) by.set(b, []); by.get(b).push(k); }
   const counts = p.bc || {};
-  const html = [...by.entries()].map(([b, ks], i) => `<details class="pgroup"${i === 0 ? " open" : ""}><summary>${esc(D.BOOK[b].name)} <span>${counts[b] || ks.length} verse${(counts[b] || ks.length) === 1 ? "" : "s"}</span></summary><div class="row" style="gap:6px">${ks.map((k) => `<a class="chip" href="${D.hashOf(k)}">${esc(D.fmt(k, true))}</a>`).join("")}${counts[b] > ks.length ? `<span class="faint small">+${counts[b] - ks.length} more</span>` : ""}</div></details>`).join("");
+  const html = [...by.entries()].map(([b, ks], i) => `<details class="pgroup"${i === 0 ? " open" : ""}><summary>${esc(D.BOOK[b].name)} <span>${counts[b] || ks.length} verse${(counts[b] || ks.length) === 1 ? "" : "s"}</span></summary><div class="row" style="gap:6px">${ks.map((k) => `<a class="chip" href="${D.hashOf(k)}" data-ref="${k}">${esc(D.fmt(k, true))}</a>`).join("")}${counts[b] > ks.length ? `<span class="faint small">+${counts[b] - ks.length} more</span>` : ""}</div></details>`).join("");
   const missing = Object.keys(counts).filter((b) => !by.has(b));
   return html + (missing.length ? `<p class="faint small" style="margin-top:10px">Also mentioned in ${missing.map((b) => `<a href="#read-${b}-1">${esc(D.BOOK[b].name)}</a> (${counts[b]})`).join(", ")}. Lists are limited to the first 2,000 verses.</p>` : "");
 }
+// Passage preview: clicking a passage chip shows the verse (with the verses either side)
+// in place, instead of leaving the page. Previous / Next step through the list.
+// Wide screens: the preview sits in its own column. Narrow screens: it opens under the tapped
+// chip's group (unless `stay` keeps it where it is).
+function passagePreview(root, box, refs, name, { stay = false } = {}) {
+  if (!box || !refs.length) { box?.remove(); return; }
+  const home = box.parentNode, homeNext = box.nextSibling;
+  const nameRe = name ? new RegExp(`\\b(${name.split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+")})\\b`, "gi") : null;
+  let i = 0;
+  const narrow = () => matchMedia("(max-width:900px)").matches;
+  async function show(n, from) {
+    i = Math.max(0, Math.min(refs.length - 1, n));
+    const k = refs[i], r = D.splitKey(k);
+    root.querySelectorAll("[data-ref]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.ref === k));
+    if (from && narrow() && !stay) { const row = from.closest(".row"); row.after(box); }
+    else if (!narrow() && box.parentNode !== home) home.insertBefore(box, homeNext);
+    let vs = {}; try { vs = await D.verses(r.b, r.c); } catch {}
+    const lines = [r.v - 1, r.v, r.v + 1].filter((v) => vs[v]).map((v) => {
+      const t = esc(vs[v]); const hl = v === r.v && nameRe ? t.replace(nameRe, "<mark>$1</mark>") : t;
+      return `<p class="${v === r.v ? "cur" : "ctx"}"><sup>${v}</sup> ${hl}</p>`;
+    }).join("");
+    box.innerHTML = `<div class="ppv-head"><p class="lbl">Passage ${i + 1} of ${refs.length}</p>${narrow() && !stay ? `<button class="ppv-x" aria-label="Close preview">×</button>` : ""}</div>
+      <h3><a href="${D.hashOf(k)}">${esc(D.fmt(k))}</a></h3>
+      <div class="ppv-text">${lines || `<p class="muted">Text not available.</p>`}</div>
+      <div class="ppv-nav"><button class="btn sm" data-step="-1" ${i === 0 ? "disabled" : ""} aria-label="Previous passage">‹ Previous</button><a class="btn sm" href="${D.hashOf(k)}">Read in context</a><button class="btn sm" data-step="1" ${i === refs.length - 1 ? "disabled" : ""} aria-label="Next passage">Next ›</button></div>
+      <p class="faint small" style="margin:8px 0 0">${esc(D.META.translation.name)}</p>`;
+    box.hidden = false;
+    box.querySelectorAll("[data-step]").forEach((b) => (b.onclick = () => {
+      const nk = refs[Math.max(0, Math.min(refs.length - 1, i + +b.dataset.step))];
+      const chip = root.querySelector(`[data-ref="${nk}"]`);
+      chip?.closest("details")?.setAttribute("open", "");
+      show(i + +b.dataset.step, narrow() && chip ? chip : null);
+    }));
+    box.querySelector(".ppv-x")?.addEventListener("click", () => { box.hidden = true; root.querySelectorAll("[data-ref][aria-current]").forEach((a) => a.removeAttribute("aria-current")); });
+    if (from && narrow()) box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  root.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-ref]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); const n = refs.indexOf(a.dataset.ref); if (n >= 0) show(n, a);
+  });
+  if (narrow() && !stay) box.hidden = true; else show(0);
+}
 function refList(refs, total, more = 60) {
-  const rows = refs.slice(0, more).map((k) => `<a class="chip" href="${D.hashOf(k)}">${esc(D.fmt(k, true))}</a>`).join(" ");
+  const rows = refs.slice(0, more).map((k) => `<a class="chip" href="${D.hashOf(k)}" data-ref="${k}">${esc(D.fmt(k, true))}</a>`).join(" ");
   return `<div class="row" style="gap:6px">${rows}</div>${total > more ? `<p class="faint small" style="margin-top:6px">Showing ${more} of ${fmtN(total)} verses.</p>` : ""}`;
 }
 function distBars(refs, counts) {
@@ -72,8 +114,10 @@ export async function person(main, [id]) {
     <div class="two"><div>
       ${p.desc ? `<h2>Dictionary entry</h2><p>${esc(p.desc)}</p><p class="faint small">Easton's Bible Dictionary (1897, public domain). Reflects 19th-century scholarship; some views are dated.</p>` : ""}
       <h2>Passages</h2>${grouped(p)}
-    </div><div><h2>Where ${esc(p.name)} appears</h2><div>${distBars(p.refs, p.bc)}</div>
+    </div><div class="stickycol"><aside class="ppv" id="ppv" aria-live="polite"></aside>
+      <h2>Where ${esc(p.name)} appears</h2><div>${distBars(p.refs, p.bc)}</div>
       <p class="faint small">Verse mentions by book (Theographic Bible Metadata, CC BY-SA). Family links come from the same dataset; genealogies in different books do not always agree.</p></div></div></div>`;
+  passagePreview(main, $("#ppv"), p.refs, p.name);
   return { title: p.name };
 }
 
@@ -121,7 +165,9 @@ async function mapView(main, focus) {
     $("#pd").innerHTML = `<p>${esc(p.type || "Place")}${p.lat != null ? ` · ${p.lat.toFixed(3)}°N, ${p.lon.toFixed(3)}°E` : " · location unknown"} ${p.prec ? `<span class="tag ${/uncertain|unknown|approx/i.test(p.prec) ? "warn" : "data"}">${esc(p.prec)}</span>` : ""}${p.amb ? ` <span class="tag warn">identification uncertain</span>` : ""}</p>
       ${p.note ? `<p class="small"><span class="lbl">Modern</span> ${esc(p.note)}</p>` : ""}
       ${p.desc ? `<p class="small">${esc(p.desc)}</p><p class="faint small">Easton's Bible Dictionary (1897).</p>` : ""}
+      <aside class="ppv" id="ppv" aria-live="polite"></aside>
       <p class="lbl">${p.n} verse${p.n === 1 ? "" : "s"}</p>${refList(p.refs, p.n, 40)}`;
+    passagePreview($("#pd"), $("#ppv"), p.refs, String(p.name).replace(/\s*\(.*\)\s*$/, ""), { stay: true });
     if (p.lat != null) fit(p.lon, p.lat, Math.max(view.k, 9));
     draw();
     if (location.hash !== `#place-${toHash(id)}`) history.replaceState(null, "", `#place-${toHash(id)}`);
