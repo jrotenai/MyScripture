@@ -89,7 +89,7 @@ function welcome(main, next) {
       <p class="lbl" style="margin-top:14px">Colour</p>
       <div class="swatches" role="radiogroup" aria-label="Profile colour">${S.COLORS.map((c, i) => `<label><input type="radio" name="pc" value="${c}" ${i === 0 ? "checked" : ""}><span style="--av:${c}"></span></label>`).join("")}</div>
       <button class="btn primary big" style="margin-top:18px">Start reading</button>
-      <p class="faint small" style="margin-top:12px">Saved only in this browser. No account or password.</p>
+      <p class="faint small" style="margin-top:12px">No account or password. Profiles are kept in the browser where they were made, so one created in another browser or on another device won’t appear here.</p>
     </form>
     <ul class="welcome-points">
         <li><b>Read</b><span>Any book and chapter across Jewish, Protestant, Catholic and Orthodox canons.</span></li>

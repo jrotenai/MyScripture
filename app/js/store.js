@@ -13,11 +13,10 @@ const CHOSEN = "scripture.profileChosen"; // sessionStorage: picked during this 
 export const COLORS = ["#9a7a35", "#5f7a52", "#a4574b", "#4d6f8c", "#7a5a86", "#4f5b5e"];
 let reg = { list: [], current: null };
 let state = { items: {}, prefs: {} };
-let db = null, uid = null, coll = null, cloudDocs = null;
+let db = null, uid = null, coll = null;
 const subs = new Set();
 export const backend = { kind: "browser" };
 const keyFor = (id) => (id === "main" ? LS : `${LS}.${id}`);
-const docPrefix = () => (reg.current && reg.current !== "main" ? reg.current + "~" : "");
 
 function loadReg() {
   try { const r = JSON.parse(localStorage.getItem(REG) || "null"); if (r && Array.isArray(r.list)) reg = r; } catch {}
@@ -64,9 +63,10 @@ export function deleteProfile(id) {
   let data = null; try { data = JSON.parse(localStorage.getItem(keyFor(id)) || "null"); } catch {}
   try { localStorage.removeItem(keyFor(id)); } catch {}
   if (db && coll) { // remove this profile's synced items too
-    const pre = id === "main" ? "" : id + "~";
-    const ids = new Set([...Object.keys(data?.items || {}), "prefs", ...(cloudDocs || []).filter((d) => (pre ? d.startsWith(pre) : !d.includes("~") && d !== "_profiles")).map((d) => d.slice(pre.length))]);
+    const pre = id === "main" ? "" : id + "--";
+    const ids = new Set([...Object.keys(data?.items || {}), "prefs", ...cloud.filter((x) => x.v.type !== "profiles" && ownerOf(x.v) === id).map((x) => x.v.id)]);
     for (const k of ids) db.doc(coll + "/" + docId(pre + k)).delete().catch(() => {});
+    cloud = cloud.filter((x) => ownerOf(x.v) !== id);
   }
   reg.list = reg.list.filter((x) => x.id !== id);
   if (reg.current === id) { reg.current = null; state = { items: {}, prefs: {} }; try { sessionStorage.removeItem(CHOSEN); } catch {} }
@@ -126,10 +126,18 @@ export function addSearch(q) {
 export const searchHistory = () => (state.items.searches?.list || []);
 
 // ---- remote (claude.ai artifact database), optional
+// Every synced document carries the profile it belongs to (_p), so loading never depends on
+// document ids. The profile list itself is the document with type "profiles".
 const pending = new Map(); let flushT = null;
-const docId = (id) => id.replace(/[\/.#$\[\]]/g, "_");
-function remote(id, val) { if (!coll || !reg.current) return; pending.set(docPrefix() + id, val); clearTimeout(flushT); flushT = setTimeout(flush, 600); }
-function remoteReg() { if (!coll) return; pending.set("_profiles", { id: "_profiles", type: "profiles", list: reg.list, u: Date.now() }); clearTimeout(flushT); flushT = setTimeout(flush, 600); }
+const REGDOC = "profiles-registry";
+const docId = (id) => id.replace(/[\/.#$\[\]~]/g, "_");
+const schedule = () => { clearTimeout(flushT); flushT = setTimeout(flush, 600); };
+function remote(id, val) {
+  if (!coll || !reg.current) return;
+  const key = (reg.current === "main" ? "" : reg.current + "--") + id;
+  pending.set(key, val ? { ...val, _p: reg.current } : null); schedule();
+}
+function remoteReg() { if (!coll) return; pending.set(REGDOC, { id: REGDOC, type: "profiles", list: reg.list, u: Date.now() }); schedule(); }
 function remoteSoon(id) { remote(id, state.items[id]); }
 async function flush() {
   const batch = [...pending]; pending.clear();
@@ -137,6 +145,7 @@ async function flush() {
     try {
       const d = db.doc(coll + "/" + docId(id));
       if (val) await d.set(JSON.parse(JSON.stringify(val))); else await d.delete();
+      backend.error = null;
     } catch (e) { console.warn("save failed", e); backend.error = String(e?.message || e); }
   }
 }
@@ -146,6 +155,8 @@ export const syncing = () => !!window.claude?.use;
 export async function connect() {
   try { return await connectInner(); } finally { readyDone(); }
 }
+let cloud = []; // [{key, v}] as loaded
+const ownerOf = (v) => v._p || "main"; // documents saved before profiles existed belong to the first profile
 async function connectInner() {
   try {
     const use = window.claude?.use; if (!use) return;
@@ -155,23 +166,27 @@ async function connectInner() {
     db = d; uid = id; coll = "data/users/" + uid;
     const snap = await db.collection(coll).get();
     backend.kind = "cloud";
-    cloudDocs = snap.docs.map((s) => s.id);
-    connect.snap = snap.docs.map((s) => [s.id, s.data()]);
-    // profile list: union of this device's and the synced list
-    const rp = connect.snap.find(([k]) => k === "_profiles")?.[1];
-    if (rp?.list) { for (const p of rp.list) if (!reg.list.some((x) => x.id === p.id)) reg.list.push(p); try { localStorage.setItem(REG, JSON.stringify(reg)); } catch {} }
+    cloud = [];
+    for (const s of snap.docs || []) { let v = null; try { v = s.data(); } catch {} if (v && typeof v === "object") cloud.push({ key: s.id ?? s.ref?.id ?? null, v }); }
+    // profile list: union of this device's and the synced list (older "_profiles" document included)
+    const isReg = (v) => v.type === "profiles" || v.id === "_profiles" || v.id === REGDOC;
+    const rp = cloud.find((x) => isReg(x.v))?.v;
+    if (rp?.list) for (const p of rp.list) { const mine = reg.list.find((x) => x.id === p.id); if (!mine) reg.list.push(p); else if ((p.u || 0) > (mine.u || 0)) Object.assign(mine, p); }
+    // a library saved before profiles existed becomes a profile called "Me"
+    if (!reg.list.some((p) => p.id === "main") && cloud.some((x) => !isReg(x.v) && ownerOf(x.v) === "main"))
+      reg.list.unshift({ id: "main", name: "Me", color: COLORS[0], t: Date.now() });
+    try { localStorage.setItem(REG, JSON.stringify(reg)); } catch {}
     remoteReg();
     mergeCloud(); emit();
   } catch (e) { console.warn("cloud library unavailable", e); }
 }
 // merge the current profile's synced items with this device's: newest wins
 function mergeCloud() {
-  if (!connect.snap || !reg.current) return;
-  const pre = docPrefix(); const remoteItems = {};
-  for (const [k, v] of connect.snap) {
-    if (k === "_profiles" || !v || !v.id) continue;
-    if (pre ? !k.startsWith(pre) : k.includes("~")) continue;
-    remoteItems[v.id] = { ...v };
+  if (!coll || !reg.current) return;
+  const remoteItems = {};
+  for (const { v } of cloud) {
+    if (v.type === "profiles" || v.id === "_profiles" || v.id === REGDOC || !v.id || ownerOf(v) !== reg.current) continue;
+    const { _p, ...item } = v; remoteItems[item.id] = item;
   }
   for (const [k, v] of Object.entries(remoteItems)) {
     if (k === "prefs") { if (!state.prefs._u || (v.u || 0) > state.prefs._u) state.prefs = { ...state.prefs, ...v.v }; continue; }
