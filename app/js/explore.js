@@ -107,7 +107,7 @@ export async function person(main, [id]) {
   const chip = (x) => `<a class="chip" href="#person-${toHash(x.id)}">${esc(x.name)}</a>`;
   const lvl = (label, xs) => xs.length ? `<div class="lvl"><span>${label}</span>${xs.map(chip).join("")}</div>` : "";
   main.innerHTML = `<div class="wrap"><p><a href="#people">‹ People</a></p>
-    <div class="hero"><div><h1>${esc(p.name)}</h1>
+    <div class="hero top"><div><h1>${esc(p.name)}</h1>
       <p>${p.n} verse${p.n === 1 ? "" : "s"} mention ${p.g === "F" ? "her" : p.g === "M" ? "him" : "this person"}${p.refs[0] ? `, first at <a href="${D.hashOf(p.refs[0])}">${esc(D.fmt(p.refs[0]))}</a>` : ""}.${p.amb ? ` <span class="tag warn">Identity uncertain</span>` : ""}</p>
       ${p.aka.length ? `<p class="small"><span class="lbl">Also called / linked names</span> ${esc(p.aka.join(", "))}${p.id === "god_1324" || p.id === "jesus_905" ? ` <span class="faint">(includes titles from traditional interpretation)</span>` : ""}</p>` : ""}</div>
       <div class="famtree" aria-label="Family">${lvl("Grandparents", gp)}${lvl("Parents", [...fa, ...mo])}<div class="lvl"><span>${sib.length ? "Siblings" : ""}</span><span class="person-main">${esc(p.name)}</span>${sib.map(chip).join("")}</div>${lvl("Spouses", sp)}${lvl("Children", ch)}</div></div>
@@ -226,7 +226,7 @@ export async function languages(main) {
   main.innerHTML = `<div class="wrap">${back}
     <div class="hero"><div><h1>Hebrew, Aramaic &amp; Greek</h1><p>The Old Testament was written mostly in Hebrew, with parts of Daniel and Ezra in Aramaic; the New Testament in Koine Greek. Search the lexicon by English meaning, transliteration, original spelling or Strong's number.</p></div>
     <div class="note">An English gloss is a starting point. Words have a range of meanings that depends on context, and translators make choices. Lexicon entries here are brief; consult full lexicons (BDB, HALOT, BDAG) for serious study.</div></div>
-    <div class="row" style="margin-bottom:12px"><label class="sr" for="wq">Search the lexicon</label><input id="wq" type="search" placeholder="love, shalom, logos, H7965, ἀγάπη" style="flex:1;max-width:460px;min-height:48px"><div class="seg" role="group" aria-label="Language"><button data-l="" aria-pressed="true">Both</button><button data-l="H">Hebrew/Aramaic</button><button data-l="G">Greek</button></div></div>
+    <div class="row" style="margin-bottom:12px"><label class="sr" for="wq">Search the lexicon</label><input id="wq" type="search" placeholder="love, shalom, logos, H7965, ἀγάπη" style="min-height:48px"><div class="seg" role="group" aria-label="Language"><button data-l="" aria-pressed="true">Both</button><button data-l="H">Hebrew/Aramaic</button><button data-l="G">Greek</button></div></div>
     <div id="wl"><p class="muted">Loading lexicons…</p></div>
     <p class="faint small">STEPBible Translators Brief Lexicons TBESH and TBESG (CC BY, Tyndale House), drawing on Brown-Driver-Briggs, Abbott-Smith and Strong.</p></div>`;
   const [Hx, Gx] = await Promise.all([D.lex("H"), D.lex("G")]);

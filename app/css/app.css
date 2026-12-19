@@ -701,3 +701,55 @@ body.gate #chatFab,.zen #chatFab{display:none}
 @media(max-width:760px){.home-tiles{gap:10px}}
 .stats{gap:12px;background:none;border:0;border-radius:0;overflow:visible}
 .stats a{border:1px solid var(--rule);border-radius:14px;box-shadow:0 1px 2px var(--shadow)}
+
+/* ======================================================================
+   Design pass: one alignment line, one control height, one type scale
+   ====================================================================== */
+:root{
+  --gutter:max(4vw,16px);                                   /* page side padding */
+  --edge:calc(max(0px,(100% - 1240px) / 2) + var(--gutter)); /* where page content starts */
+  --ctl:38px;                                               /* header control height */
+  --r:10px;                                                 /* control corner radius */
+}
+/* header: brand and right-hand controls line up with the page content below */
+#top{padding-inline:var(--edge);gap:10px}
+#brand{margin-right:10px}
+#nav{gap:2px}
+#nav a{padding:7px 12px;border-radius:var(--r);font-size:15px}
+#jump{position:relative;flex:1 1 220px;max-width:340px;margin-left:auto}
+#jump input{height:var(--ctl);min-height:var(--ctl);padding:0 12px 0 36px;border-radius:var(--r);font-size:15px;background:var(--field)}
+.jump-ic{position:absolute;left:12px;top:50%;width:17px;height:17px;transform:translateY(-50%);fill:none;stroke:var(--faint);stroke-width:1.8;stroke-linecap:round;pointer-events:none}
+.badge{height:var(--ctl);min-height:var(--ctl);border-radius:var(--r);padding:0 12px;font-size:13px;display:inline-flex;align-items:center}
+.themebtn,.menubtn{width:var(--ctl);height:var(--ctl);border-radius:var(--r)}
+.menubtn.signed{border-radius:var(--r)}
+@media(max-width:1180px){#trBadge{display:none}}       /* translation & canon stay in the profile menu */
+@media(max-width:860px){
+  #top{gap:8px}
+  #brand{margin-right:0}
+  #jump{max-width:none}
+}
+/* gate screens: same edges as everywhere else */
+body.gate #top{padding-inline:var(--edge)}
+/* page introductions: one type scale */
+.hero h1{margin-bottom:8px}
+.hero p{font-size:17px;line-height:1.6}
+.hero p.small,.hero .small p,.hero .small{font-size:14px;line-height:1.55}
+.hero .note,.hero .note p{font-size:14px;line-height:1.55}
+.hero.top{align-items:start}
+@media(max-width:600px){.hero p{font-size:16px}.hero{gap:14px;padding-bottom:16px;margin-bottom:20px}}
+/* languages: search field never squeezed by the language switch */
+#wq{flex:1 1 240px;min-width:0}
+/* welcome: content starts near the top instead of floating mid-screen; compact on phones */
+.welcome{align-items:start;padding-top:clamp(28px,7vh,88px);min-height:0}
+.welcome-hero{align-self:start}
+@media(max-width:860px){
+  .welcome{padding-top:20px;gap:18px}
+  .welcome-hero h1{font-size:clamp(26px,7.4vw,32px);line-height:1.12;margin:4px 0 10px}
+  .welcome-hero .lede{font-size:15.5px;line-height:1.55}
+  .welcome-card h2{font-size:24px}
+}
+/* chat button: smaller on phones, clear of the tab bar */
+@media(max-width:860px){#chatFab{width:50px;height:50px;right:14px;bottom:calc(68px + env(safe-area-inset-bottom,0px))}#chatFab svg{width:19px;height:24px}}
+claude-share:not(:defined){display:none}
+.welcome{max-width:1240px;padding-left:var(--gutter);padding-right:var(--gutter)}
+#wq{max-width:460px}@media(max-width:600px){#wq{flex-basis:100%;max-width:none}}

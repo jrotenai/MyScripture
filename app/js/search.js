@@ -9,7 +9,7 @@ export async function search(main) {
     <div class="hero"><div><h1>Search</h1><p>Words, phrases and references across the whole Bible, plus people, places, themes, events and Hebrew or Greek words. Put a phrase in quotes for an exact match.</p></div>
     <form id="sf" role="search" style="position:relative" autocomplete="off">
       <label class="sr" for="sq">Search</label>
-      <div class="row"><input id="sq" type="search" style="flex:1;font-size:18px;min-height:50px" placeholder='Words, "a phrase", a name or John 3:16' value="${esc(q0)}"><button class="btn primary" style="min-height:50px">Search</button></div>
+      <div class="row"><input id="sq" type="search" style="flex:1;font-size:18px;min-height:50px" placeholder='Words, a name or a verse' value="${esc(q0)}"><button class="btn primary" style="min-height:50px">Search</button></div>
       <div class="sugg" id="sg" hidden role="listbox"></div>
     </form></div>
     <div class="sfilters" id="filters" style="margin-bottom:16px">
