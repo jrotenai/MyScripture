@@ -38,7 +38,7 @@ export async function openStudy(panel, r, opts) {
     <section class="psec" id="s-text"><div class="vtext" id="vt">…</div>
       <p class="faint small" style="margin:8px 0 10px">${esc(D.META.translation.name)} · ${esc(D.META.translation.license)}</p>
       <div class="row" id="acts"></div></section>
-    <section class="psec" id="s-explain"><h3>Plain English &amp; TL;DR</h3><div id="ex"></div></section>
+    <section class="psec" id="s-explain"><h3>Modern Day</h3><div id="ex"></div></section>
     <section class="psec ctx" id="s-context"><h3>Literary &amp; historical context <span class="tag ed">Editorial</span></h3><div id="cx"></div></section>
     <section class="psec" id="s-orig"><h3>Original language <span class="tag data">STEPBible data</span></h3><div id="og"></div></section>
     <section class="psec" id="s-conn"><h3>Connections</h3><div id="cn"></div></section>
@@ -92,14 +92,14 @@ async function explain(panel, r, rk, vt) {
   let html = "";
   if (ch) {
     const sec = ch.sections.find(([a, z]) => r.v >= a && r.v <= (z || a));
-    html += `<p class="lbl">TL;DR of the chapter</p><p class="tl"></p>${sec ? `<p class="lbl">Plain English · verses ${sec[0]}–${sec[1]}</p><p class="pe"></p>` : ""}<p class="small">${AI.aiLabel(ch.at ? "Generated for this chapter" : "Pre-generated sample · awaiting review")}</p>`;
+    html += `<p class="lbl">The chapter in short</p><p class="tl"></p>${sec ? `<p class="lbl">Verses ${sec[0]}–${sec[1]} in today’s English</p><p class="pe"></p>` : ""}<p class="small">${AI.aiLabel(ch.at ? "Generated for this chapter" : "Pre-generated sample · awaiting review")}</p>`;
     box.innerHTML = html; box.querySelector(".tl").textContent = ch.tldr; if (sec) box.querySelector(".pe").textContent = sec[2];
   }
   const notesBox = document.createElement("div"); box.append(notesBox);
   const show = async (n) => {
     notesBox.innerHTML = `<hr><p class="row"><strong>Explain this passage</strong> ${AI.aiLabel()}</p>
-      <p class="lbl">Plain English</p><div class="answer" data-f="plain"></div>
-      <p class="lbl">TL;DR</p><div class="answer" data-f="tldr"></div>
+      <p class="lbl">In today’s English</p><div class="answer" data-f="plain"></div>
+      <p class="lbl">In short</p><div class="answer" data-f="tldr"></div>
       <p class="lbl">Historical &amp; cultural context</p><div class="answer" data-f="historical"></div>
       <p class="lbl">Literary context</p><div class="answer" data-f="literary"></div>
       <p class="lbl">Interpretations</p><ul class="answer" id="iv"></ul>
@@ -118,7 +118,7 @@ async function explain(panel, r, rk, vt) {
   };
   const cached = (() => { try { return JSON.parse(localStorage.getItem("scripture.ai.sn." + rk) || "null"); } catch { return null; } })();
   if (cached) show(cached);
-  else if (s) { notesBox.innerHTML = `<p class="small muted">${ch ? "" : "No explanation has been generated for this chapter yet. "}Get a fuller AI explanation: plain English, historical and literary context, interpretations and certainty.</p><button class="btn primary sm" id="go">Explain this passage</button>`; notesBox.querySelector("#go").onclick = () => run(false); }
+  else if (s) { notesBox.innerHTML = `<p class="small muted">${ch ? "" : "No explanation has been generated for this chapter yet. "}Get a fuller AI explanation of this passage in today’s English, with its historical and literary context, how it has been interpreted and how certain each point is.</p><button class="btn primary sm" id="go">Explain this passage</button>`; notesBox.querySelector("#go").onclick = () => run(false); }
   else if (!ch) notesBox.innerHTML = `<p class="note">AI explanations appear when the app is opened on claude.ai. Samples are included for Genesis 1, Psalm 23 and John 1. The context, original-language and connection sections below come from curated data and work everywhere.</p>`;
 }
 
@@ -149,7 +149,7 @@ async function original(panel, r) {
   box.innerHTML = `<p class="small muted">${heb ? "Hebrew (Leningrad Codex), read right to left" : "Greek (amalgamated critical and traditional editions)"}. Tap a word for its lexicon entry. A single English gloss never captures a word's full range of meaning.</p>
     <div class="words ${heb ? "rtl" : ""}">${words.map((w, i) => `<button class="word ${w[5] && !heb ? "var" : ""}" data-i="${i}" aria-pressed="false"><span class="o" lang="${heb ? "he" : "grc"}">${esc(w[0].replace(/[\/\\]/g, ""))}</span><span class="t">${esc(w[1].replace(/[.\/\\]/g, ""))}</span><span class="g">${esc(w[2].replace(/[<>]/g, ""))}</span>${w[5] && !heb ? `<span class="flag">${esc(shortEd(w[5]))}</span>` : ""}</button>`).join("")}</div>
     ${!heb && vars.length ? `<p class="note">Dashed words are not in every edition of the Greek text (${esc([...new Set(vars.map((w) => shortEd(w[5])))].join("; "))}). See textual notes below.</p>` : ""}
-    <div id="lx"></div><p class="faint small" style="margin-top:8px">Tagging: STEPBible.org TAHOT/TAGNT (CC BY). Transliteration capitals mark the stressed syllable in Hebrew.</p>`;
+    <div id="lx"></div><p class="faint small" style="margin-top:8px">Word tagging from STEPBible.org TAHOT/TAGNT (CC BY). Transliteration capitals mark the stressed syllable in Hebrew.</p>`;
   box.querySelector(".words").onclick = async (e) => {
     const b = e.target.closest(".word"); if (!b) return;
     for (const x of box.querySelectorAll(".word")) x.setAttribute("aria-pressed", x === b);
@@ -193,7 +193,7 @@ async function conns(panel, r, k) {
   const X = (await D.xrefs(r.b))[r.c + "." + r.v] || [];
   box.innerHTML = `${cur.length ? `<p class="lbl">Curated connections <span class="tag ed">Editorial</span></p>${cur.map((c) => connCard(c, k)).join("")}` : `<p class="small muted">No curated, typed connection for this verse yet.</p>`}
     <p class="lbl" style="margin-top:14px">Community cross-references <span class="tag data">OpenBible.info</span></p>
-    <p class="small muted">Unclassified links: nobody has reviewed what kind of relationship they show. Votes count how many readers found a link helpful; they don’t prove a connection.</p>
+    <p class="small muted">These links are unclassified, because nobody has reviewed what kind of relationship they show. Votes count how many readers found a link helpful; they don’t prove a connection.</p>
     <div id="xl">${X.length ? "" : `<p class="small muted">None with enough votes.</p>`}</div>
     ${X.length > 10 ? `<button class="btn ghost sm" id="more">Show all ${X.length}</button>` : ""}
     <p style="margin-top:10px"><a class="btn sm" href="#connections-${r.b}-${r.c}-${r.v}">Explore in the connection graph →</a></p>`;
@@ -243,7 +243,7 @@ async function textual(panel, r) {
   const O = await D.orig(r.b); let edw = [];
   for (let v = r.v; v <= end; v++) edw = edw.concat((O[r.c + "." + v] || []).filter((w) => w[5] && w[3][0] === "G"));
   box.innerHTML = (vars.map((v) => `<div class="conn"><div class="top"><strong>${esc(v.title)}</strong> <span class="tag ed">Editorial</span></div><p>${esc(v.note)}</p><p class="faint small">Further reading: ${esc(v.src)}</p></div>`).join(""))
-    + (edw.length ? `<p class="small"><span class="lbl">Edition differences</span> ${edw.length} Greek word${edw.length > 1 ? "s" : ""} here ${edw.length > 1 ? "are" : "is"} not in every edition: ${esc([...new Set(edw.map((w) => shortEd(w[5])))].join("; "))}. <span class="faint">(STEPBible TAGNT)</span></p>` : "")
+    + (edw.length ? `<p class="small"><span class="lbl">Edition differences</span> ${edw.length} Greek word${edw.length > 1 ? "s" : ""} here ${edw.length > 1 ? "are" : "is"} not in every edition, namely ${esc([...new Set(edw.map((w) => shortEd(w[5])))].join("; "))}. <span class="faint">(STEPBible TAGNT)</span></p>` : "")
     + (fns.length ? `<p class="lbl">Translator's footnotes (${esc(D.META.translation.id)})</p>${fns.map((f) => `<p class="small">${esc(f)}</p>`).join("")}` : "")
     || `<p class="small muted">No significant manuscript or translation note recorded for this verse. <a href="#manuscripts">About manuscripts →</a></p>`;
   if (D.META.translation.id === "WEB" && D.BOOK[r.b].coll === "NT") box.insertAdjacentHTML("beforeend", `<p class="faint small">The World English Bible follows the Majority (Byzantine) Greek text in the New Testament, so it can include readings that the NRSVue footnotes or omits.</p>`);

@@ -16,7 +16,7 @@ export async function search(main) {
       <div class="seg fill" role="group" aria-label="Collection"><button data-t="all" aria-pressed="true">All</button><button data-t="OT" title="Old Testament">Old Test.</button><button data-t="NT" title="New Testament">New Test.</button><button data-t="DC" title="Deuterocanon">Deutero.</button></div>
       <label class="sr" for="fb">Book</label><select id="fb"><option value="">All books</option>${D.books().map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("")}</select>
       <label class="sr" for="ft">Topic</label><select id="ft"><option value="">Any topic</option></select>
-      <div class="seg fill" role="group" aria-label="Match"><button data-m="words" aria-pressed="true" title="All words, any order">All words</button><button data-m="any" title="Any of the words">Any word</button><button data-m="fuzzy" title="Word beginnings: love → loved, loving">Word forms</button></div>
+      <div class="seg fill" role="group" aria-label="Match"><button data-m="words" aria-pressed="true" title="All words, any order">All words</button><button data-m="any" title="Any of the words">Any word</button><button data-m="fuzzy" title="Matches word beginnings, so love also finds loved and loving">Word forms</button></div>
     </div>
     <div class="side"><aside id="research" aria-label="Research results"></aside><section id="results" aria-label="Scripture results"><div id="hist"></div></section></div>
   </div>`;
@@ -114,7 +114,7 @@ export async function search(main) {
   async function semantic(q) {
     const s = await AI.sampler(); const box = $("#sem"); if (!box) return;
     if (!s) return;
-    box.innerHTML = `<div class="aibox"><p class="row" style="justify-content:space-between"><span><strong>Search by meaning</strong> ${AI.aiLabel()}</span><button class="btn sm" id="sm">Find passages about “${esc(q)}”</button></p><p class="small muted">Optional: Claude looks for passages related in meaning, checking each one against the text. Exact results below are unaffected.</p><div id="smr"></div></div>`;
+    box.innerHTML = `<div class="aibox"><p class="row" style="justify-content:space-between"><span><strong>Search by meaning</strong> ${AI.aiLabel()}</span><button class="btn sm" id="sm">Find passages about “${esc(q)}”</button></p><p class="small muted">Optionally, Claude looks for passages related in meaning, checking each one against the text. Exact results below are unaffected.</p><div id="smr"></div></div>`;
     $("#sm").onclick = async (e) => {
       e.target.disabled = true; e.target.textContent = "Searching…";
       try {

@@ -5,36 +5,56 @@ import { TYPES, CONFS, connCard } from "./study.js";
 
 const ALLT = [...Object.keys(TYPES), "xref"];
 const TLABEL = { ...TYPES, xref: "Community cross-reference" };
+const SHORT = { quotation: "Quotation", reference: "Reference", allusion: "Allusion", thematic: "Thematic", prophecy: "Prophecy", historical: "Historical", development: "Development", xref: "Community" };
 
 export async function graph(main, args) {
   let root = args.length >= 3 ? `${args[0]}.${args[1]}.${args[2]}` : S.pref("graphRoot", "GEN.1.1");
   if (!D.parseRef(root)) root = "GEN.1.1";
   const st = { types: new Set(S.pref("gtypes", ALLT)), xref: S.pref("gx", true), minv: S.pref("gminv", 40), view: "graph", sel: root };
   const C = (await D.connections()).items;
+  const TRY = ["GEN.15.6", "ISA.7.14", "ISA.53.7", "DEU.6.5", "JHN.10.11"];
+  const shape = (t) => `<span class="ttype ty-${t}" aria-hidden="true"></span>`;
   main.innerHTML = `<div class="wrap">
-    <div class="hero"><div><h1>Connections</h1><p>Follow how passages quote, echo, interpret and develop one another. Each link written up for this app has a type, a confidence level and a source. Links suggested by readers (community cross-references) are listed separately and aren’t treated as established.</p></div>
-      <form id="gf" class="gpick" autocomplete="off" aria-label="Start from a passage">
-        <label><span class="lbl">Book</span><select id="gb" required></select></label>
-        <label><span class="lbl">Chapter</span><select id="gc" required></select></label>
-        <label><span class="lbl">Verse</span><select id="gv" required></select></label>
-        <button class="btn primary" id="gs">Show</button></form></div>
-    <details class="gfilters" id="gfd" open><summary>Filters</summary>
-    <div class="glegend" id="lg">${ALLT.map((t) => `<label><input type="checkbox" value="${t}" ${st.types.has(t) ? "checked" : ""}><span class="ttype ty-${t}">${esc(TLABEL[t])}</span></label>`).join("")}</div>
-    <div class="row" style="margin-bottom:12px">
-      <label class="small row" style="gap:6px">Community links with at least <input id="mv" type="range" min="4" max="300" step="1" value="${st.minv}" style="accent-color:var(--gold)"> <b id="mvv">${st.minv}</b> votes</label>
-      <span class="sp" style="flex:1"></span>
-      <div class="seg" role="group" aria-label="View"><button data-v="graph" aria-pressed="true">Graph</button><button data-v="list">List</button></div>
-      <button class="btn sm" id="reset">Reset</button>
-    </div></details>
+    <div class="hero"><div><h1>Connections</h1><p>Follow how passages quote, echo, interpret and develop one another. Every link written up for this app has a type, a confidence level and a source. Links suggested by readers are shown separately as community links and aren’t treated as established.</p></div>
+      <form id="gf" class="gsearch" autocomplete="off" role="search" aria-label="Start from a passage" novalidate>
+        <label class="lbl" for="gq">Start from a passage</label>
+        <div class="gsearch-row">
+          <div class="gsearch-box">
+            <svg class="jump-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+            <input id="gq" type="text" enterkeyhint="go" spellcheck="false" placeholder="Book chapter:verse, like John 10:11" value="${esc(D.fmt(root))}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gsug" aria-describedby="gerr">
+            <ul id="gsug" class="gsug" role="listbox" aria-label="Books" hidden></ul>
+          </div>
+          <button class="btn primary" id="gs">Show</button>
+        </div>
+        <p id="gerr" class="gerr" role="alert" hidden></p>
+        <div class="gtry"><span class="faint">Try</span>${TRY.filter((k) => k !== root).slice(0, 4).map((k) => `<a class="chip" href="#connections-${k.replace(/\./g, "-")}">${esc(D.fmt(k))}</a>`).join("")}</div>
+      </form></div>
+    <div class="gbar">
+      <div class="gchips" id="lg" role="group" aria-label="Show these kinds of link">${ALLT.map((t) => `<button type="button" class="gchip" data-t="${t}" aria-pressed="${st.types.has(t)}" title="${esc(t === "xref" ? "Community cross-references from OpenBible.info" : TLABEL[t])}">${shape(t)}<span>${esc(SHORT[t])}</span></button>`).join("")}</div>
+      <div class="gbar-end">
+        <div class="seg" role="group" aria-label="View"><button data-v="graph" aria-pressed="true">Graph</button><button data-v="list">List</button></div>
+        <button class="btn sm" id="reset" title="Start again from ${esc(D.fmt(root))}">Reset</button>
+      </div>
+    </div>
     <div class="gsplit">
-      <div><div class="gwrap" id="gw"><svg id="svg" role="img" aria-label="Connection graph. Use the list view for an accessible alternative."><g id="vp"><g id="edges"></g><g id="nodes"></g></g></svg></div>
-        <div id="lv" hidden></div>
-        <p class="faint small" style="margin-top:8px">Tap a passage to see its connections; tap “Expand” (or double-tap) to follow them further. The graph resizes to fit as it grows. Where passages sit on the graph is only layout; being close together doesn’t mean they are related.</p></div>
-      <aside id="det" aria-live="polite"></aside>
+      <div class="gmain"><div class="gwrap" id="gw"><svg id="svg" role="img" aria-label="Connection graph. Use the list view for an accessible alternative."><g id="vp"><g id="edges"></g><g id="nodes"></g></g></svg>
+          <div class="gkey" aria-label="Key">
+            <span><i class="kd" style="background:var(--gold)"></i>Old Testament</span>
+            <span><i class="kd" style="background:var(--ink)"></i>New Testament</span>
+            <span><i class="kd" style="background:var(--t-development)"></i>Deuterocanon</span>
+            <span class="ksep" aria-hidden="true"></span>
+            <span><i class="kl"></i>Established</span>
+            <span><i class="kl dash"></i>Plausible or debated</span>
+            <span><i class="kl dot"></i>Community</span>
+            <label class="gvotes" id="gvotes" ${st.types.has("xref") ? "" : "hidden"}>Community links with at least <input id="mv" type="range" min="4" max="300" step="1" value="${st.minv}" aria-label="Minimum votes for community links"><b id="mvv">${st.minv}</b>votes</label>
+          </div></div>
+        <div id="lv" class="glist" hidden></div>
+        <p class="faint small ghint">Select a passage to see how it connects. Double-tap it, or use Expand, to follow its links further. Where a passage sits on the graph is only layout, so being close together doesn’t mean two passages are related.</p></div>
+      <aside id="det" class="gdet" aria-live="polite"></aside>
     </div>
     <hr>
     <h2>All curated connections</h2>
-    <p class="muted small">${C.length} editorial connections, drafted with AI assistance and awaiting scholarly review. Filter by type above.</p>
+    <p class="muted small">${C.length} connections written for this app with AI assistance and awaiting scholarly review. The link types above filter this list too.</p>
     <div class="row" style="margin-bottom:8px"><label class="sr" for="cf">Confidence</label><select id="cf"><option value="">Any confidence</option>${Object.entries(CONFS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("")}</select></div>
     <div id="all" class="cols"></div><div id="allMore" style="margin-top:14px;text-align:center"></div>
   </div>`;
@@ -112,19 +132,46 @@ export async function graph(main, args) {
   });
   svg.addEventListener("keydown", (e) => { const g = e.target.closest(".gnode"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); st.sel = g.dataset.k; draw(); detail(g.dataset.k); } });
 
-  // -------- passage picker: book, chapter and verse are all required
-  const gb = $("#gb"), gc = $("#gc"), gv = $("#gv"), gs = $("#gs");
-  const opt = (v, t, sel) => `<option value="${v}"${sel ? " selected" : ""}>${esc(t)}</option>`;
-  const R0 = D.splitKey(root);
-  const groups = [["OT", "Old Testament"], ["DC", "Deuterocanon"], ["NT", "New Testament"]];
-  gb.innerHTML = opt("", "Choose a book", false) + groups.map(([g, n]) => `<optgroup label="${n}">${D.books().filter((b) => b.coll === g).map((b) => opt(b.id, b.name, b.id === R0.b)).join("")}</optgroup>`).join("");
-  function fillCh(sel) { const b = gb.value; gc.disabled = !b; gc.innerHTML = opt("", b ? "Chapter" : "—", false) + (b ? Array.from({ length: D.chapters(b) }, (_, i) => opt(i + 1, i + 1, sel === i + 1)).join("") : ""); }
-  function fillV(sel) { const b = gb.value, c = +gc.value; gv.disabled = !c; gv.innerHTML = opt("", c ? "Verse" : "—", false) + (c ? Array.from({ length: D.verseCount(b, c) }, (_, i) => opt(i + 1, i + 1, sel === i + 1)).join("") : ""); }
-  const ready = () => { gs.disabled = !(gb.value && gc.value && gv.value); };
-  fillCh(R0.c); fillV(R0.v); ready();
-  gb.onchange = () => { fillCh(); fillV(); ready(); };
-  gc.onchange = () => { fillV(); ready(); };
-  gv.onchange = ready;
+  // -------- passage search: type a reference, or pick a book from the suggestions
+  const gq = $("#gq"), sug = $("#gsug"), err = $("#gerr");
+  let opts = [], hi = -1;
+  const norm = (x) => x.toLowerCase().replace(/[^a-z0-9]/g, "");
+  function suggest() {
+    const v = gq.value; err.hidden = true;
+    // suggest books while the book name is being typed; stop once a chapter number follows it
+    const m = v.match(/^\s*((?:[1-4]\s*)?[a-z][a-z .']*?)\s*(\d.*)?$/i);
+    const q = m && !m[2] ? norm(m[1]) : "";
+    opts = q ? D.books().filter((b) => [b.name, b.short, ...(b.abbrs || [])].some((n) => n && norm(n).startsWith(q))).slice(0, 8) : [];
+    hi = opts.length ? 0 : -1;
+    sug.innerHTML = opts.map((b, i) => `<li role="option" id="gso${i}" data-b="${b.id}" aria-selected="${i === hi}">${esc(b.name)}<span class="faint">${D.chapters(b.id)} ch.</span></li>`).join("");
+    sug.hidden = !opts.length; gq.setAttribute("aria-expanded", String(!!opts.length));
+    gq.setAttribute("aria-activedescendant", hi >= 0 ? "gso" + hi : "");
+  }
+  function pick(i) { const b = opts[i]; if (!b) return; gq.value = (b.id === "PSA" ? "Psalm" : b.name) + " "; close(); gq.focus(); }
+  function close() { sug.hidden = true; opts = []; hi = -1; gq.setAttribute("aria-expanded", "false"); gq.removeAttribute("aria-activedescendant"); }
+  function mark() { [...sug.children].forEach((li, i) => li.setAttribute("aria-selected", String(i === hi))); gq.setAttribute("aria-activedescendant", hi >= 0 ? "gso" + hi : ""); sug.children[hi]?.scrollIntoView({ block: "nearest" }); }
+  gq.addEventListener("input", suggest);
+  gq.addEventListener("focus", () => gq.select());
+  gq.addEventListener("keydown", (e) => {
+    if (sug.hidden) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); hi = (hi + 1) % opts.length; mark(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); hi = (hi - 1 + opts.length) % opts.length; mark(); }
+    else if ((e.key === "Enter" || e.key === "Tab") && hi >= 0) { e.preventDefault(); pick(hi); }
+    else if (e.key === "Escape") close();
+  });
+  sug.addEventListener("pointerdown", (e) => { const li = e.target.closest("[data-b]"); if (li) { e.preventDefault(); pick([...sug.children].indexOf(li)); } });
+  gq.addEventListener("blur", () => setTimeout(close, 100));
+  $("#gf").onsubmit = (e) => {
+    e.preventDefault(); close();
+    const v = gq.value.trim();
+    const r = D.parseRef(v) || D.parseRef(v.replace(/(\d+)\s+(\d+)\s*$/, "$1:$2"));
+    if (!r) {
+      const b = D.bookFromName(v.replace(/[\d:.\s-]+$/, ""));
+      err.textContent = !v ? "Type a passage, like John 10:11." : b ? `${D.BOOK[b].name} doesn’t have that chapter or verse. It has ${D.chapters(b)} chapter${D.chapters(b) > 1 ? "s" : ""}.` : "That doesn’t look like a passage. Try a book, chapter and verse, like John 10:11.";
+      err.hidden = false; gq.focus(); return;
+    }
+    location.hash = `connections-${r.b}-${r.c}-${r.v || 1}`;
+  };
 
   async function detail(k) {
     const box = $("#det"); const n = nodes.get(k);
@@ -147,12 +194,16 @@ export async function graph(main, args) {
       <ul class="small" style="margin:6px 0 0 18px">${by.get(k).map(([o, e]) => `<li><span class="ttype ty-${e.type}">${esc(TLABEL[e.type])}</span>${e.conf ? ` <span class="conf conf-${e.conf}">${esc(CONFS[e.conf])}</span>` : e.votes ? ` <span class="faint">${e.votes} votes</span>` : ""} → <a href="${D.hashOf(o)}">${esc(D.fmt(o))}</a></li>`).join("")}</ul></li>`).join("")}</ul>`;
     box.onclick = (e) => { const s = e.target.closest("[data-sel]"), x = e.target.closest("[data-exp]"); if (s) { st.sel = s.dataset.sel; detail(st.sel); } if (x) expand(x.dataset.exp); };
   }
-  $("#lg").onchange = (e) => { const v = e.target.value; e.target.checked ? st.types.add(v) : st.types.delete(v); S.setPref("gtypes", [...st.types]); if (v === "xref") { st.xref = e.target.checked; S.setPref("gx", st.xref); if (st.xref) for (const n of nodes.values()) if (n.exp) expand(n.k); } draw(); detail(st.sel); allList(); kick(); };
+  $("#lg").onclick = (e) => {
+    const c = e.target.closest("[data-t]"); if (!c) return; const v = c.dataset.t; const on = !st.types.has(v);
+    on ? st.types.add(v) : st.types.delete(v); c.setAttribute("aria-pressed", String(on)); S.setPref("gtypes", [...st.types]);
+    if (v === "xref") { st.xref = on; S.setPref("gx", on); $("#gvotes").hidden = !on; if (on) for (const n of nodes.values()) if (n.exp) expand(n.k); }
+    draw(); detail(st.sel); allList(); kick();
+  };
   $("#mv").oninput = (e) => { $("#mvv").textContent = e.target.value; };
   $("#mv").onchange = (e) => { st.minv = +e.target.value; S.setPref("gminv", st.minv); reset(); };
   $$("[data-v]").forEach((b) => b.onclick = () => { st.view = b.dataset.v; $$("[data-v]").forEach((x) => x.setAttribute("aria-pressed", x === b)); $("#gw").hidden = st.view !== "graph"; $("#lv").hidden = st.view !== "list"; if (st.view === "list") listView(); });
   $("#reset").onclick = () => reset();
-  $("#gf").onsubmit = (e) => { e.preventDefault(); if (gs.disabled) return; location.hash = `connections-${gb.value}-${gc.value}-${gv.value}`; };
   function reset() { nodes.clear(); edges = []; view = { x: 0, y: 0, k: 1 }; st.sel = root; addNode(root).fix = false; expand(root); }
   function allList() {
     const cf = $("#cf").value;
@@ -164,7 +215,6 @@ export async function graph(main, args) {
   }
   $("#cf").onchange = allList;
   S.setPref("graphRoot", root);
-  if (matchMedia("(max-width:600px)").matches) $("#gfd").open = false;
   requestAnimationFrame(() => { reset(); allList(); });
   const ro = new ResizeObserver(() => draw()); ro.observe(svg);
   return { title: "Connections", cleanup() { ro.disconnect(); cancelAnimationFrame(raf); } };

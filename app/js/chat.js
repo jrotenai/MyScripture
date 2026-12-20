@@ -80,7 +80,7 @@ async function drawAsk() {
   if (!askLog.length) {
     body.innerHTML = `<div class="chat-empty">
       <p class="chat-hello">Ask anything about the Bible text and the research in this app.</p>
-      <p class="small muted">${aiOK ? "Answers come from Claude using this app’s data, with every Bible citation checked against the text. AI answers can be wrong; follow the links to check." : "On this site, answers come straight from the app’s data: passages, people, places, themes, original-language words and the timeline. Full AI answers are available when the app is opened in Claude."}</p>
+      <p class="small muted">${aiOK ? "Answers come from Claude using this app’s data, with every Bible citation checked against the text. AI answers can be wrong; follow the links to check." : "On this site, answers come straight from the app’s own passages, people, places, themes, original-language words and timeline. Full AI answers are available when the app is opened in Claude."}</p>
       <div class="chat-sugg">${SUGGEST.map((s) => `<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`;
     body.querySelector(".chat-sugg").onclick = (e) => { const b = e.target.closest("[data-q]"); if (b) ask(b.dataset.q); };
     return;

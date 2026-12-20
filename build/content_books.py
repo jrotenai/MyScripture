@@ -14,7 +14,7 @@ def b(id, name, abbrs, coll, genre, step, ob, osis, composed, status, author, su
 
 T = "Traditionally attributed to Moses. Most critical scholars see the Pentateuch as compiled from earlier sources and traditions, reaching its final form around the Persian period (c. 6th–5th century BCE); the process and sources are actively debated."
 b("GEN","Genesis",["gen","ge","gn"],"OT","Narrative","Gen","Genesis","Gen","Final form c. 6th–5th c. BCE","debated",T,
-  "Origins of the world, humanity and Israel's ancestors: creation, flood, Abraham, Isaac, Jacob and Joseph.")
+  "Origins of the world, humanity and Israel's ancestors, from creation and the flood to Abraham, Isaac, Jacob and Joseph.")
 b("EXO","Exodus",["exo","ex","exod"],"OT","Narrative and law","Exo","Exodus","Exod","Final form c. 6th–5th c. BCE","debated",T,
   "Israel's deliverance from Egypt, the covenant at Sinai, the law, and the building of the tabernacle.")
 b("LEV","Leviticus",["lev","le","lv"],"OT","Law","Lev","Leviticus","Lev","Final form c. 6th–5th c. BCE","debated",T,
@@ -29,12 +29,12 @@ b("JOS","Joshua",["jos","josh","jsh"],"OT","Historical narrative","Jos","Joshua"
   "Israel's entry into Canaan under Joshua and the allotment of the land. The historicity of the conquest account is debated by archaeologists.")
 b("JDG","Judges",["jdg","judg","jg"],"OT","Historical narrative","Jdg","Judges","Judg","c. 7th–6th c. BCE (compiled)","debated",DH,
   "Cycles of unfaithfulness, oppression and deliverance by leaders such as Deborah, Gideon and Samson.")
-b("RUT","Ruth",["rut","ru","rth"],"OT","Short story","Rut","Ruth","Ruth","Debated: monarchic or post-exilic (c. 6th–4th c. BCE)","debated",
+b("RUT","Ruth",["rut","ru","rth"],"OT","Short story","Rut","Ruth","Ruth","Monarchic or post-exilic (c. 6th–4th c. BCE), debated","debated",
   "Anonymous.","A Moabite widow's loyalty to her Israelite mother-in-law; she becomes an ancestor of King David.")
 b("1SA","1 Samuel",["1sa","1sam","1 sam","1 samuel","1sm"],"OT","Historical narrative","1Sa","1 Samuel","1Sam","c. 7th–6th c. BCE (compiled)","debated",DH,
   "Samuel, the rise of kingship under Saul, and David's rise.")
 b("2SA","2 Samuel",["2sa","2sam","2 sam","2 samuel","2sm"],"OT","Historical narrative","2Sa","2 Samuel","2Sam","c. 7th–6th c. BCE (compiled)","debated",DH,
-  "David's reign: his successes, the covenant promise of a dynasty (ch. 7), and family turmoil.")
+  "David's reign, with his successes, the covenant promise of a dynasty (ch. 7) and family turmoil.")
 b("1KI","1 Kings",["1ki","1kgs","1 kings","1 kgs","1k"],"OT","Historical narrative","1Ki","1 Kings","1Kgs","c. 6th c. BCE (compiled)","debated",DH,
   "Solomon, the temple, the division of the kingdom, and the prophet Elijah.")
 b("2KI","2 Kings",["2ki","2kgs","2 kings","2 kgs","2k"],"OT","Historical narrative","2Ki","2 Kings","2Kgs","c. 6th c. BCE (compiled)","debated",DH,
@@ -64,7 +64,7 @@ b("SNG","Song of Songs",["sng","song","sos","song of solomon","canticles","ss"],
   "Attributed to Solomon in its title; authorship and date are uncertain.","Love poetry between two lovers, read allegorically in Jewish and Christian traditions.")
 b("ISA","Isaiah",["isa","is"],"OT","Prophecy","Isa","Isaiah","Isa","Chs 1–39 largely 8th c. BCE; 40–55 c. 540s BCE; 56–66 later (critical view)","debated",
   "Traditionally Isaiah son of Amoz (8th c. BCE). Most critical scholars see later prophetic writings in chs. 40–66; many traditional readers maintain single authorship.",
-  "Judgment and hope for Judah: the Holy One of Israel, the servant songs, and the promise of a renewed Zion.")
+  "Judgment and hope for Judah, with the Holy One of Israel, the servant songs and the promise of a renewed Zion.")
 b("JER","Jeremiah",["jer","je","jr"],"OT","Prophecy","Jer","Jeremiah","Jer","Late 7th–early 6th c. BCE, with later editing","approximate",
   "Jeremiah, with his scribe Baruch; the Greek (Septuagint) version is about one-eighth shorter and differently ordered.",
   "Warnings before Jerusalem's fall, laments, and the promise of a new covenant (31:31–34).")
@@ -80,7 +80,7 @@ b("HOS","Hosea",["hos","ho"],"OT","Prophecy","Hos","Hosea","Hos","Mid–late 8th
 b("JOL","Joel",["jol","joel","jl"],"OT","Prophecy","Jol","Joel","Joel","Debated (9th–4th c. BCE)","debated","Joel son of Pethuel.",
   "A locust plague, the Day of the LORD, and the outpouring of the Spirit.")
 b("AMO","Amos",["amo","am","amos"],"OT","Prophecy","Amo","Amos","Amos","c. 760–750 BCE","approximate","Amos, a herdsman from Tekoa.",
-  "Social justice and judgment on Israel: 'let justice roll down like waters'.")
+  "Social justice and judgment on Israel, with the call to 'let justice roll down like waters'.")
 b("OBA","Obadiah",["oba","ob","obad"],"OT","Prophecy","Oba","Obadiah","Obad","Probably after 587/586 BCE","approximate","Obadiah.","Judgment on Edom.")
 b("JON","Jonah",["jon","jnh","jonah"],"OT","Prophetic narrative","Jon","Jonah","Jonah","Probably post-exilic","debated","Anonymous; about the 8th-century prophet named in 2 Kings 14:25.",
   "A reluctant prophet, a great fish, and God's mercy to Nineveh.")
@@ -155,11 +155,11 @@ b("JHN","John",["jhn","joh","jn","john"],"NT","Gospel","Jhn","John","John","c. 9
 b("ACT","Acts",["act","acts","ac"],"NT","Historical narrative","Act","Acts","Acts","c. 80–90 CE (some argue early 60s or 2nd c.)","debated",
   "Same author as Luke.","The spread of the Jesus movement from Jerusalem to Rome through Peter and Paul.")
 b("ROM","Romans",["rom","ro","rm"],"NT","Letter","Rom","Romans","Rom","c. 57 CE","approximate",PA+" Undisputed letter of Paul.",
-  "Paul's fullest account of the gospel: sin, righteousness by faith, life in the Spirit, Israel and the nations.")
+  "Paul's fullest account of the gospel, covering sin, righteousness by faith, life in the Spirit, and Israel and the nations.")
 b("1CO","1 Corinthians",["1co","1cor","1 cor","1 corinthians"],"NT","Letter","1Co","1 Corinthians","1Cor","c. 53–55 CE","approximate",PA+" Undisputed.",
   "Divisions, ethics, worship, spiritual gifts, love (ch. 13), and the resurrection (ch. 15).")
 b("2CO","2 Corinthians",["2co","2cor","2 cor","2 corinthians"],"NT","Letter","2Co","2 Corinthians","2Cor","c. 55–56 CE","approximate",PA+" Undisputed; possibly a composite of several letters.",
-  "Paul defends his ministry: strength in weakness and reconciliation.")
+  "Paul defends his ministry and writes about strength in weakness and reconciliation.")
 b("GAL","Galatians",["gal","ga"],"NT","Letter","Gal","Galatians","Gal","c. 48–55 CE","debated",PA+" Undisputed.",
   "Freedom in Christ; justification by faith rather than works of the law.")
 b("EPH","Ephesians",["eph","ep"],"NT","Letter","Eph","Ephesians","Eph","c. 60–62 CE if by Paul; c. 80–90 CE if not","debated",
@@ -181,7 +181,7 @@ b("PHM","Philemon",["phm","philem","phlm"],"NT","Letter","Phm","Philemon","Phlm"
 b("HEB","Hebrews",["heb","he"],"NT","Sermon / letter","Heb","Hebrews","Heb","c. 60–95 CE","debated","Anonymous. Once attributed to Paul; Origen (3rd c.) said only God knows who wrote it.",
   "Jesus as the great high priest and the superior new covenant.")
 b("JAS","James",["jas","jm","james"],"NT","Letter","Jas","James","Jas","Debated (40s–100 CE)","debated","Attributed to James, traditionally the brother of Jesus; authorship debated.",
-  "Practical wisdom: faith shown in works, care for the poor, control of speech.")
+  "Practical wisdom about faith shown in works, care for the poor and control of speech.")
 b("1PE","1 Peter",["1pe","1pet","1 pet","1 peter","1pt"],"NT","Letter","1Pe","1 Peter","1Pet","c. 60s–90s CE","debated","Attributed to the apostle Peter, written 'through Silvanus' (5:12); authorship debated.",
   "Hope and holy living for suffering Christians.")
 b("2PE","2 Peter",["2pe","2pet","2 pet","2 peter","2pt"],"NT","Letter","2Pe","2 Peter","2Pet","c. 100–150 CE (majority critical view)","debated",
@@ -216,7 +216,7 @@ CANONS = [
              "1ES":"Called Esdras A; Ezra–Nehemiah together form Esdras B.","4MA":"Appendix in Greek Bibles.","2ES":"Included in the Slavonic Bible; not in the Greek canon.",
              "MAN":"Often placed among the Odes after the Psalms."}),
  dict(id="tanakh", name="Jewish Tanakh", tradition="Rabbinic Judaism",
-      desc="The Hebrew Bible: Torah (Law), Nevi'im (Prophets) and Ketuvim (Writings). Traditionally counted as 24 books (Samuel, Kings, Chronicles, Ezra–Nehemiah and the Twelve Prophets each count as one). Same content as the Protestant Old Testament in a different order; there is no New Testament.",
+      desc="The Hebrew Bible, in three parts called Torah (Law), Nevi'im (Prophets) and Ketuvim (Writings). Traditionally counted as 24 books (Samuel, Kings, Chronicles, Ezra–Nehemiah and the Twelve Prophets each count as one). Same content as the Protestant Old Testament in a different order; there is no New Testament.",
       order=["GEN","EXO","LEV","NUM","DEU","JOS","JDG","1SA","2SA","1KI","2KI","ISA","JER","EZK",
              "HOS","JOL","AMO","OBA","JON","MIC","NAM","HAB","ZEP","HAG","ZEC","MAL",
              "PSA","PRO","JOB","SNG","RUT","LAM","ECC","EST","DAN","EZR","NEH","1CH","2CH"],

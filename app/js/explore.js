@@ -68,7 +68,7 @@ function distBars(refs, counts) {
 export async function hub(main) {
   const [P, L, T, H, C] = await Promise.all([D.people(), D.places(), D.themes(), D.history(), D.connections()]);
   main.innerHTML = `<div class="wrap">
-    <div class="hero"><div><h1>Explore</h1><p>The background to the text: people and places, dates of events and of the books themselves, the original languages, the manuscripts, and which books each tradition includes.</p></div>
+    <div class="hero"><div><h1>Explore</h1><p>The background to the text, covering people and places, the dates of events and of the books themselves, the original languages, the manuscripts, and which books each tradition includes.</p></div>
     <p class="small muted">Each dataset names its source. Editorial material is drafted with AI assistance and marked for review; dates and identifications carry their level of certainty.</p></div>
     <div class="tiles">
       <a href="#people"><b>People &amp; genealogy</b><span>Biblical figures, family relationships and every passage that mentions them.</span><em>${fmtN(P.length)}</em></a>
@@ -93,7 +93,7 @@ export async function people(main) {
   const draw = () => {
     const q = $("#pq").value.trim().toLowerCase(), g = $("#pg").value;
     const rows = P.filter((p) => (!q || p.name.toLowerCase().includes(q)) && (!g || p.g === g)).slice(0, 240);
-    $("#pl").innerHTML = rows.map((p) => `<div class="res"><a class="r" href="#person-${toHash(p.id)}">${esc(p.name)}</a> <span class="faint small">${p.n} verse${p.n === 1 ? "" : "s"}${p.amb ? " · identity uncertain" : ""}</span>${p.refs[0] ? `<div class="small muted">First: ${esc(D.fmt(p.refs[0]))}</div>` : ""}</div>`).join("") || `<p class="muted">No match.</p>`;
+    $("#pl").innerHTML = rows.map((p) => `<div class="res"><a class="r" href="#person-${toHash(p.id)}">${esc(p.name)}</a> <span class="faint small">${p.n} verse${p.n === 1 ? "" : "s"}${p.amb ? " · identity uncertain" : ""}</span>${p.refs[0] ? `<div class="small muted">First mentioned in ${esc(D.fmt(p.refs[0]))}</div>` : ""}</div>`).join("") || `<p class="muted">No match.</p>`;
   };
   $("#pq").oninput = debounce(draw, 120); $("#pg").onchange = draw; draw();
   return { title: "People" };
@@ -132,7 +132,7 @@ async function mapView(main, focus) {
       <div class="row" style="margin:12px 0"><label class="sr" for="lq">Find a place</label><input id="lq" type="search" placeholder="e.g. Bethlehem" style="flex:1"></div><div id="ll"></div></div>
       <div class="map"><svg id="map" role="img" aria-label="Map of biblical places"><g id="mv"></g></svg>
       <div class="row" style="margin-top:8px"><button class="btn sm" id="mzi">Zoom in</button><button class="btn sm" id="mzo">Zoom out</button><button class="btn sm" id="mzr">Reset</button><label class="small row" style="gap:6px"><input type="checkbox" id="mall"> Show all places</label></div>
-      <p class="faint small">Coordinates: OpenBible.info geocoding via Theographic (CC BY-SA). Many ancient sites are identified with modern locations only tentatively. Basemap: Natural Earth (modern coastlines and rivers).</p></div></div></div>`;
+      <p class="faint small">Coordinates come from OpenBible.info’s geocoding, via Theographic (CC BY-SA). Many ancient sites are identified with modern locations only tentatively. The basemap is Natural Earth (modern coastlines and rivers).</p></div></div></div>`;
   const svg = $("#map"), g = $("#mv");
   const [x0, y0, x1, y1] = M.bbox; const k0 = Math.cos((32 * Math.PI) / 180);
   const proj = ([lon, lat]) => [(lon - x0) * k0 * 20, (y1 - lat) * 20];
@@ -260,7 +260,7 @@ export async function word(main, [id]) {
       <p><em>${esc(e[1])}</em> — <strong>${esc(e[3])}</strong> <span class="faint">${esc(decode(e[2].replace(/^[HG]:/, heb ? "H" : ""), id) || e[2])}</span></p></div>
       <div>${c ? `<p style="font:500 36px var(--serif);margin:0;color:var(--goldtx)">${fmtN(c.n)}</p><p class="muted">occurrences in ${fmtN(c.r.length)} verses</p>` : `<p class="muted">No occurrences recorded.</p>`}
       <a class="btn sm" href="#trace">Trace a concept →</a></div></div>
-    <div class="two"><div><h2>Meaning</h2><p>${esc(e[4] || "—")}</p><p class="faint small">STEPBible ${heb ? "TBESH" : "TBESG"} (CC BY). Pronunciation: follow the transliteration; ${heb ? "capitals in the interlinear mark stress" : "Koine pronunciation differs from both classical and modern Greek"}.</p>
+    <div class="two"><div><h2>Meaning</h2><p>${esc(e[4] || "—")}</p><p class="faint small">STEPBible ${heb ? "TBESH" : "TBESG"} (CC BY). For pronunciation, follow the transliteration; ${heb ? "capitals in the interlinear mark stress" : "Koine pronunciation differs from both classical and modern Greek"}.</p>
       ${gl.length ? `<h2>How it is translated</h2><p class="small muted">English glosses from STEPBible’s tagged text. They show the range of meaning; they are not any one Bible’s translation.</p>${gl.map(([g, n]) => `<div class="distrow"><span>${esc(g)}</span><span class="bar"><i style="width:${(n / mx) * 100}%"></i></span><span class="faint">${n}</span></div>`).join("")}` : ""}</div>
       <div><h2>Where it occurs</h2>${c ? distBars(c.r) : ""}</div></div>
     ${c ? `<h2 style="margin-top:24px">Occurrences</h2><div id="occ"><p class="muted">Loading verses…</p></div>` : ""}</div>`;

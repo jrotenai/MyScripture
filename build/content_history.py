@@ -19,11 +19,11 @@ e(-1010,-970,"Reign of David","ruler","debated",
   "Conventional dating from biblical chronology. The scale of David's kingdom is debated; the Tel Dan Stele (9th c. BCE) refers to the 'house of David'.",["2SA.5.4"],"")
 e(-970,-931,"Reign of Solomon; first temple built","ruler","debated","Conventional dating; archaeological evidence for the extent of Solomon's building is debated.",["1KI.6.1"],"")
 e(-931,-931,"Kingdom divides into Israel (north) and Judah (south)","event","approximate","Dates for the kings depend on synchronisms with Assyrian records; scholars differ by a few years.",["1KI.12.19"],"")
-e(-853,-853,"Battle of Qarqar: Ahab named in Assyrian records","archaeology","established","Shalmaneser III's Kurkh Monolith lists 'Ahab the Israelite' with 2,000 chariots.",[],"Kurkh Monolith, British Museum")
+e(-853,-853,"Assyrian records name Ahab at the Battle of Qarqar","archaeology","established","Shalmaneser III's Kurkh Monolith lists 'Ahab the Israelite' with 2,000 chariots.",[],"Kurkh Monolith, British Museum")
 e(-840,-840,"Mesha Stele (Moabite Stone)","archaeology","established",
   "King Mesha of Moab describes throwing off Israelite rule and mentions Omri and Yahweh. Discovered 1868.",["2KI.3.4"],"Louvre")
 e(-841,-841,"Jehu pays tribute to Shalmaneser III","archaeology","established","The Black Obelisk shows Jehu (or his envoy) bowing before the Assyrian king.",["2KI.9.2"],"Black Obelisk, British Museum")
-e(-850,-800,"Tel Dan Stele: 'house of David'","archaeology","approximate","An Aramaic inscription, found 1993–94, referring to a king of the 'house of David'. Most scholars accept the reading.",[],"Israel Museum")
+e(-850,-800,"Tel Dan Stele mentions the 'house of David'","archaeology","approximate","An Aramaic inscription, found 1993–94, referring to a king of the 'house of David'. Most scholars accept the reading.",[],"Israel Museum")
 e(-745,-727,"Tiglath-pileser III of Assyria","ruler","established","Assyria expands into the Levant; Israel and Judah become vassals.",["2KI.15.29"],"")
 e(-722,-720,"Fall of Samaria; end of the northern kingdom","event","established","Assyria (Shalmaneser V and Sargon II) captures Samaria and deports much of the population.",["2KI.17.6"],"Assyrian royal inscriptions")
 e(-701,-701,"Sennacherib's campaign against Judah","event","established","Lachish destroyed; Jerusalem besieged but not taken. Sennacherib's prism says he shut Hezekiah up 'like a bird in a cage'.",["2KI.18.13","ISA.36.1"],"Taylor/Chicago Prisms; Lachish reliefs")
@@ -82,7 +82,7 @@ MSS = [
   what="The ancient Greek translation of the Hebrew Scriptures, plus books written or preserved in Greek (the deuterocanonical books). The name ('seventy') comes from the legend in the Letter of Aristeas.",
   why="It was the Bible of Greek-speaking Jews and of most early Christians; New Testament authors often quote it. In places it reflects a Hebrew text different from the later Masoretic Text.",
   evidence="Major witnesses include Codex Vaticanus, Sinaiticus and Alexandrinus, and earlier papyri and Qumran fragments.",
-  interp="Christian churches differ on its authority: Orthodox churches treat it as their Old Testament text.",
+  interp="Christian churches differ on its authority. Orthodox churches treat it as their Old Testament text.",
   refs=["ISA.7.14","AMO.9.11","PSA.40.6"]),
  dict(id="mt", name="Masoretic Text (MT)", date="Consonantal text fixed by c. 1st–2nd c. CE; vowel and accent marks added c. 7th–10th c. CE",
   what="The authoritative Hebrew text of rabbinic Judaism, with vowel points, accents and marginal notes (masorah) added by scribes called Masoretes, especially in Tiberias.",
@@ -118,7 +118,7 @@ MSS = [
   what="The process by which communities recognised which books were authoritative Scripture.",
   why="The Torah was authoritative by the Persian period; the Prophets by the 2nd c. BCE; the Writings were settled later. Christian lists of the New Testament 27 books first appear in Athanasius's Festal Letter of 367 CE. The status of the deuterocanonical books was settled differently by different churches (e.g. the Council of Trent, 1546).",
   evidence="Ancient lists (Josephus, Melito, the Muratorian Fragment, Athanasius), manuscript contents and citations by early writers.",
-  interp="Traditions understand canon formation differently: as recognition of inspired books, or as community decision, or both.",
+  interp="Traditions understand canon formation differently, as recognition of inspired books, as community decision, or both.",
   refs=["LUK.24.44"]),
 ]
 
@@ -155,13 +155,13 @@ VAR = [
   note="A Dead Sea Scroll of Samuel contains an extra paragraph before 11:1 explaining that Nahash the Ammonite had been gouging out the right eyes of Israelites. Josephus knew this material. The NRSV and NRSVue include it.",
   src="Tov, Textual Criticism; E. Ulrich, The Biblical Qumran Scrolls (2010)"),
  dict(ref="ISA.53.11", end="ISA.53.11", title="'He shall see light'",
-  note="The Masoretic Text reads 'he shall see (the fruit) of the travail of his soul'. The Great Isaiah Scroll (1QIsaᵃ), another Qumran copy and the Septuagint add 'light': 'he shall see light'.",
+  note="The Masoretic Text reads 'he shall see (the fruit) of the travail of his soul'. The Great Isaiah Scroll (1QIsaᵃ), another Qumran copy and the Septuagint add 'light', so the line reads 'he shall see light'.",
   src="Ulrich, The Biblical Qumran Scrolls"),
  dict(ref="PSA.22.16", end="PSA.22.16", title="'They pierced' or 'like a lion'",
   note="Most Masoretic manuscripts read 'like a lion (ka'ari) my hands and feet'; the Septuagint reads 'they dug/pierced'. A related Hebrew form appears in a Judean Desert manuscript (5/6HevPs). The reading is debated, and translations differ.",
   src="Tov, Textual Criticism"),
  dict(ref="PSA.145.13", end="PSA.145.13", title="The missing 'nun' line",
-  note="Psalm 145 is an acrostic, but the Masoretic Text lacks the line beginning with nun. A Qumran psalms scroll (11QPsᵃ) and the Septuagint include it: 'God is faithful in his words, and gracious in all his deeds.'",
+  note="Psalm 145 is an acrostic, but the Masoretic Text lacks the line beginning with nun. A Qumran psalms scroll (11QPsᵃ) and the Septuagint include it, reading 'God is faithful in his words, and gracious in all his deeds.'",
   src="Ulrich, The Biblical Qumran Scrolls"),
  dict(ref="GEN.4.8", end="GEN.4.8", title="What Cain said to Abel",
   note="The Masoretic Text says 'Cain said to Abel his brother' without giving his words; the Samaritan Pentateuch, Septuagint and Syriac add 'Let us go out to the field'.",

@@ -137,12 +137,25 @@ export function appMenu() {
 }
 function badge() { $("#trBadge").textContent = `${D.META.translation.id} · ${canon().name}`; }
 
+// Page heroes: the title spans the page, so the tool on the right lines up with the description, not the title
+function splitHeroes(root) {
+  for (const h of root.querySelectorAll(".hero:not([data-split])")) {
+    h.dataset.split = "";
+    const L = h.firstElementChild, h1 = L?.querySelector(":scope>h1");
+    if (!h1 || h.children.length < 2 || h1 === L.lastElementChild) continue;
+    const head = document.createElement("div"); head.className = "hero-head";
+    while (L.firstChild) { const n = L.firstChild; head.appendChild(n); if (n === h1) break; }
+    h.prepend(head); h.classList.add("split");
+  }
+}
+
 // ---------- reading preferences ----------
 export function applyPrefs() {
   const r = document.documentElement;
   r.style.setProperty("--fs", S.pref("fs", 20) + "px");
   r.style.setProperty("--lh", S.pref("lh", 1.75));
-  r.style.setProperty("--measure", S.pref("w", 36) + "em");
+  const w = S.pref("w2", 57); // 57 = the same width as every other page
+  r.style.setProperty("--measure", w >= 57 ? "100%" : w + "em");
   const th = getTheme();
   if (th === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", th);
 }
@@ -188,5 +201,7 @@ async function start() {
   S.connect();
   import("./chat.js").then((m) => m.initChat());
   import("./select.js").then((m) => m.watchSelects());
+  splitHeroes(document.getElementById("main"));
+  new MutationObserver(() => splitHeroes(document.getElementById("main"))).observe(document.getElementById("main"), { childList: true, subtree: true });
 }
 start();

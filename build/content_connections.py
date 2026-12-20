@@ -2,7 +2,7 @@
 # type: quotation | reference | allusion | thematic | prophecy | historical | development
 # conf: explicit | widely-recognized | plausible | debated | thematic
 # Every entry is editorial (AI-drafted, awaiting human review) and says so in the app.
-PROV = ("SCRIPTURE editorial set: drafted with AI assistance, awaiting scholarly review. "
+PROV = ("Written for this app with AI assistance and not yet reviewed by scholars. "
         "Check quotations against the index of Old Testament quotations in Nestle-Aland 28 / UBS5, "
         "or G. K. Beale & D. A. Carson (eds.), Commentary on the New Testament Use of the Old Testament (2007).")
 C = []
@@ -36,7 +36,7 @@ c("DEU.8.3","MAT.4.4","quotation","explicit",
   "'It is written' plus a verbatim quotation (Septuagint). All three of Jesus' answers in the temptation come from Deuteronomy 6–8.",
   "Deuteronomy recalls Israel's forty years of testing in the wilderness; Jesus' forty days echo that period.")
 c("DEU.6.5","MRK.12.30","quotation","explicit",
-  "Asked for the greatest commandment, Jesus quotes the Shema: love God with all your heart, soul, mind and strength.",
+  "Asked for the greatest commandment, Jesus quotes the Shema, to love God with all your heart, soul, mind and strength.",
   "Mark 12:29–30 quotes Deuteronomy 6:4–5 almost word for word, adding 'mind'.",
   "The Shema ('Hear, O Israel') was recited daily in Jewish practice and remains central to Judaism.")
 c("LEV.19.18","MRK.12.31","quotation","explicit",
@@ -94,7 +94,7 @@ c("GEN.2.24","MAT.19.5","quotation","explicit",
   "Verbatim quotation, also in Mark 10:7–8, 1 Corinthians 6:16 and Ephesians 5:31.",
   "Jesus combines Genesis 1:27 and 2:24 to argue from creation against Deuteronomy 24's divorce permission.")
 c("EXO.3.6","MRK.12.26","quotation","explicit",
-  "Against the Sadducees, Jesus argues for resurrection from God's words at the burning bush: 'I am the God of Abraham, Isaac and Jacob'.",
+  "Against the Sadducees, Jesus argues for resurrection from God's words at the burning bush, 'I am the God of Abraham, Isaac and Jacob'.",
   "'Haven't you read in the book of Moses' plus quotation.",
   "The Sadducees accepted only the Torah as authoritative and denied resurrection (Mark 12:18; Acts 23:8), so Jesus argues from the Torah itself.")
 c("ISA.6.9","MRK.4.12","quotation","explicit",
@@ -227,7 +227,7 @@ c("EXO.12.21","1CO.5.7","reference","explicit",
 c("EXO.14.22","1CO.10.2","reference","explicit",
   "Paul says Israel was 'baptized into Moses in the cloud and in the sea'.",
   "Explicit reference to the cloud and the sea crossing; Paul calls these events 'examples' (types, 10:6).",
-  "A clear case of typological reading: an earlier event read as a pattern for a later one.")
+  "A clear case of typological reading, where an earlier event is read as a pattern for a later one.")
 c("EXO.34.30","2CO.3.7","reference","explicit",
   "Paul contrasts the fading glory on Moses' face with the greater glory of the Spirit's ministry.",
   "Explicit reference to Moses' shining face and veil (Exodus 34:29–35).",
@@ -260,7 +260,7 @@ c("DAN.7.13","MRK.14.62","allusion","widely-recognized",
   "Before the high priest Jesus speaks of 'the Son of Man sitting at the right hand of Power, and coming with the clouds of the sky'.",
   "Combines the language of Daniel 7:13 ('one like a son of man, coming with the clouds') and Psalm 110:1.",
   "In Daniel the figure receives an everlasting kingdom; Daniel 7:18, 27 connects it with 'the holy ones'.",
-  "Scholars debate how 'Son of Man' was understood in Jesus' time: as a title, as an idiom for 'a human being', or both.")
+  "Scholars debate how 'Son of Man' was understood in Jesus' time, whether as a title, as an idiom for 'a human being', or both.")
 c("ISA.65.17","REV.21.1","allusion","widely-recognized",
   "John sees 'a new heaven and a new earth', the language of Isaiah's promise.",
   "Distinctive shared phrase; 2 Peter 3:13 also echoes it.",
@@ -271,7 +271,7 @@ c("GEN.2.9","REV.22.2","allusion","widely-recognized",
   "The Bible's first and last chapters frame the story with garden imagery.")
 c("EZK.47.12","REV.22.2","allusion","widely-recognized",
   "Ezekiel's river flowing from the temple, lined with trees whose leaves heal, shapes John's vision.",
-  "Close parallels: river from God's dwelling, fruit every month, leaves for healing.",
+  "Close parallels include the river from God's dwelling, fruit every month and leaves for healing.",
   "Revelation reuses Ezekiel's imagery extensively (compare Ezekiel 40–48 and Revelation 21–22).")
 c("EZK.34.23","JHN.10.11","allusion","widely-recognized",
   "Jesus' 'I am the good shepherd' recalls Ezekiel's indictment of bad shepherds and God's promise to shepherd his flock.",
@@ -279,7 +279,7 @@ c("EZK.34.23","JHN.10.11","allusion","widely-recognized",
   "Psalm 23 ('Yahweh is my shepherd') is another widely recognised background.")
 c("ISA.5.1","MRK.12.1","allusion","widely-recognized",
   "The parable of the wicked tenants begins with details from Isaiah's 'song of the vineyard'.",
-  "Verbal parallels: planting a vineyard, a hedge, a winepress, a tower (Septuagint wording).",
+  "The wording matches closely, with the planted vineyard, hedge, winepress and tower (Septuagint wording).",
   "In Isaiah the vineyard is 'the house of Israel' (5:7), which helps hearers recognise the parable as aimed at Jerusalem's leaders (Mark 12:12).")
 c("EXO.3.14","JHN.8.58","allusion","debated",
   "Jesus' 'Before Abraham came into existence, I AM' is often linked with God's self-name 'I AM' at the burning bush.",
@@ -297,15 +297,15 @@ c("GEN.28.12","JHN.1.51","allusion","widely-recognized",
   "Jacob named the place Bethel, 'house of God'; John presents Jesus as the meeting point of heaven and earth.")
 c("1SA.2.1","LUK.1.46","allusion","widely-recognized",
   "Mary's song (the Magnificat) closely parallels Hannah's song.",
-  "Shared themes and structure: rejoicing in God, reversal of the proud and the humble, the hungry filled.",
+  "They share themes and structure, with rejoicing in God, the proud and humble reversed, and the hungry filled.",
   "Both songs come from women who conceive by God's intervention.")
 c("GEN.49.9","REV.5.5","allusion","widely-recognized",
   "Christ is called 'the Lion of the tribe of Judah', recalling Jacob's blessing of Judah as a lion's cub.",
   "Distinctive title combining Genesis 49:9 with 'the Root of David' (Isaiah 11:1, 10).",
-  "Revelation immediately subverts the image: the Lion appears as a slain Lamb (5:6).")
+  "Revelation immediately subverts the image, because the Lion appears as a slain Lamb (5:6).")
 c("ISA.53.7","JHN.1.29","allusion","debated",
   "John the Baptist calls Jesus 'the Lamb of God, who takes away the sin of the world'.",
-  "No single source verse: proposed backgrounds include the Passover lamb (Exodus 12), the servant led like a lamb (Isaiah 53:7), the ram provided for Abraham (Genesis 22:8) and the conquering lamb of Jewish apocalyptic.",
+  "There is no single source verse. Proposed backgrounds include the Passover lamb (Exodus 12), the servant led like a lamb (Isaiah 53:7), the ram provided for Abraham (Genesis 22:8) and the conquering lamb of Jewish apocalyptic.",
   "",
   "Which background John intends is debated; many interpreters think several are combined.")
 c("NUM.24.17","MAT.2.2","allusion","debated",
@@ -314,12 +314,12 @@ c("NUM.24.17","MAT.2.2","allusion","debated",
   "Numbers 24:17 was read messianically in Second Temple Judaism (e.g. the Qumran Damascus Document) and the 2nd-century rebel leader Simon was called Bar Kokhba, 'son of the star'.")
 c("2SA.7.13","LUK.1.32","allusion","widely-recognized",
   "Gabriel promises that God will give Mary's son 'the throne of his father David' and an endless kingdom.",
-  "Strong verbal parallels with Nathan's oracle: throne, son of God, kingdom forever.",
+  "The wording closely echoes Nathan's oracle, with the throne, the son of God and a kingdom forever.",
   "2 Samuel 7 is the foundation of the Davidic covenant and of later royal-messianic hope (compare Psalm 89).")
 
 # ---------- Thematic parallels ----------
 c("AMO.5.24","MIC.6.8","thematic","thematic",
-  "Two eighth-century prophets put justice above ritual: 'let justice roll down like waters' and 'do justly, love mercy, walk humbly'.",
+  "Two eighth-century prophets put justice above ritual, with 'let justice roll down like waters' and 'do justly, love mercy, walk humbly'.",
   "Shared theme and period, no literary dependence claimed.",
   "Both prophets criticise worship that coexists with exploitation of the poor (Amos 5:21–23; Micah 6:6–7).")
 c("GEN.11.9","ACT.2.6","thematic","debated",
@@ -347,7 +347,7 @@ c("2KI.18.13","ISA.36.1","historical","explicit",
   "Extended parallel narratives with close wording.",
   "Sennacherib's own annals (on the Taylor and Chicago prisms) describe the 701 BCE campaign and say he shut Hezekiah up in Jerusalem 'like a bird in a cage'. This is evidence for the event from outside the Bible, told from the Assyrian side.")
 c("2CH.36.22","EZR.1.1","historical","explicit",
-  "Chronicles ends and Ezra begins with the same words: the decree of Cyrus allowing the exiles to return.",
+  "Chronicles ends and Ezra begins with the same words, the decree of Cyrus allowing the exiles to return.",
   "Verbatim overlap of 2 Chronicles 36:22–23 and Ezra 1:1–3a.",
   "The Cyrus Cylinder (British Museum) records Cyrus's policy of restoring displaced peoples and their sanctuaries, though it does not mention Judah.")
 c("2KI.25.9","JER.52.13","historical","explicit",
@@ -360,7 +360,7 @@ c("MRK.4.3","MAT.13.3","historical","explicit",
   "Most scholars think Matthew and Luke used Mark (the 'Markan priority' view); others hold different solutions to the Synoptic Problem.")
 c("MRK.6.41","JHN.6.11","historical","explicit",
   "The feeding of the five thousand is the only miracle besides the resurrection told in all four Gospels.",
-  "Shared details: five loaves, two fish, five thousand men, twelve baskets.",
+  "The details match, with five loaves, two fish, five thousand men and twelve baskets.",
   "")
 c("1CO.11.24","LUK.22.19","historical","explicit",
   "Paul's account of the Last Supper and Luke's share distinctive wording ('do this in remembrance of me', 'the new covenant in my blood').",
@@ -397,16 +397,16 @@ c("EXO.20.5","EZK.18.20","development","explicit",
   "The Ten Commandments speak of visiting parents' sin on children 'to the third and fourth generation'; Ezekiel insists 'the son shall not bear the iniquity of the father'.",
   "Ezekiel 18:2 quotes and rejects a proverb ('the fathers have eaten sour grapes'); Deuteronomy 24:16 and Jeremiah 31:29–30 also stress individual responsibility.",
   "Ezekiel addresses exiles who felt punished for earlier generations.",
-  "Readers reconcile the texts differently: some see development, others different subjects (divine judgment vs. human courts).")
+  "Readers reconcile the texts differently. Some see development, others different subjects (divine judgment vs. human courts).")
 c("ROM.3.28","JAS.2.24","development","explicit",
-  "Paul: 'a man is justified by faith apart from the works of the law'. James: 'a man is justified by works, and not only by faith'.",
+  "Paul writes 'a man is justified by faith apart from the works of the law'. James writes 'a man is justified by works, and not only by faith'.",
   "Both use Abraham and Genesis 15:6, with opposite-sounding conclusions.",
-  "Many scholars argue they mean different things by 'works' (Paul: works of the Torah such as circumcision; James: acts of mercy) and by 'faith'.",
+  "Many scholars argue they mean different things by 'works' (for Paul, works of the Torah such as circumcision; for James, acts of mercy) and by 'faith'.",
   "This contrast was central in Reformation debates; Luther famously called James 'an epistle of straw'. Catholic, Orthodox and Protestant traditions harmonise the texts in different ways.")
 c("2SA.24.1","1CH.21.1","development","explicit",
   "In Samuel, Yahweh incites David to take a census; in the later Chronicles version, 'Satan' does.",
   "Parallel accounts of the same event with a different agent named.",
-  "Often cited to show how the idea of Satan developed: in earlier texts (e.g. Job 1–2; Zechariah 3) 'the satan' is an accuser in God's court; Chronicles may be the first use of Satan as a proper name.")
+  "Often cited to show how the idea of Satan developed. In earlier texts (e.g. Job 1–2; Zechariah 3) 'the satan' is an accuser in God's court; Chronicles may be the first use of Satan as a proper name.")
 c("JOB.1.6","REV.12.9","development","widely-recognized",
   "From 'the satan' (the accuser) among God's council in Job to 'the great dragon… the old serpent, who is called the devil and Satan' in Revelation.",
   "Shows how a figure develops across centuries of writing; Revelation also calls him 'the accuser of our brothers' (12:10).",
@@ -425,7 +425,7 @@ c("DEU.23.3","RUT.1.16","development","debated",
   "Isaiah 56:3–7 also welcomes foreigners who keep the covenant; Ezra 9–10 and Nehemiah 13:1–3 apply Deuteronomy strictly.",
   "Some scholars read Ruth as a response to the strict policies of Ezra–Nehemiah; others date it earlier and see no polemic.")
 c("EXO.20.11","DEU.5.15","development","explicit",
-  "The two versions of the Sabbath commandment give different reasons: creation (Exodus) and the exodus from slavery (Deuteronomy).",
+  "The two versions of the Sabbath commandment give different reasons, creation in Exodus and the exodus from slavery in Deuteronomy.",
   "Parallel versions of the Ten Commandments with different motive clauses.",
   "Jesus' saying 'The Sabbath was made for man' (Mark 2:27) continues the conversation.")
 c("GEN.15.6","JAS.2.23","development","explicit",

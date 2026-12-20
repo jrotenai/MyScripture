@@ -78,7 +78,7 @@ function welcome(main, next) {
   main.innerHTML = `<section class="welcome">
     <div class="welcome-hero">
       <h1>Read the Bible, and understand what you’re reading.</h1>
-      <p class="lede">Scripture puts the Bible text first and keeps the background one tap away: the original Hebrew and Greek, the people and places, and how passages connect. Sources are named, and where scholars disagree, the app says so.</p>
+      <p class="lede">Scripture puts the Bible text first and keeps the background one tap away, including the original Hebrew and Greek, the people and places, and how passages connect. Sources are named, and where scholars disagree, the app says so.</p>
 
     </div>
     <div class="welcome-card">
@@ -130,7 +130,7 @@ function welcome(main, next) {
 function accountNote() {
   if (S.signedIn()) return `<p class="faint small who-note">Signed in as ${esc(S.backend.email || "")} · <button class="linkbtn" data-signout>Sign out</button></p>`;
   if (A.available()) return `<p class="small who-note">These profiles are saved in this browser only. <button class="linkbtn" data-signin>Sign in</button> to keep them safe and use them on any device.</p>`;
-  return `<p class="faint small who-note">Profiles are for sharing a device, not for privacy: there is no password, and anyone using this browser can open them.</p>`;
+  return `<p class="faint small who-note">Profiles are for sharing a device, not for privacy. There is no password, and anyone using this browser can open them.</p>`;
 }
 function wireAccount(root) {
   root.querySelectorAll("[data-signin]").forEach((b) => (b.onclick = () => signInDialog()));

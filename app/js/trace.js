@@ -24,7 +24,7 @@ const CHRONO_NOTE = `<p class="faint small">“Date written” uses approximate 
 export async function themes(main) {
   const T = await D.themes();
   main.innerHTML = `<div class="wrap"><p><a href="#explore">‹ Explore</a></p>
-    <div class="hero"><div><h1>Themes</h1><p>Follow an idea through the Bible: where it first appears, how it develops, the original-language words behind it, and how traditions read it.</p></div>
+    <div class="hero"><div><h1>Themes</h1><p>Follow an idea through the Bible, from where it first appears and how it develops to the original-language words behind it and how traditions read it.</p></div>
     <form id="tf" class="row" style="align-self:end"><label class="sr" for="tq">Trace any concept</label><input id="tq" type="search" placeholder="Trace any concept: mercy, exile, bread…" style="flex:1;min-height:48px"><button class="btn primary">Trace</button></form></div>
     <div class="tiles">${T.items.map((t) => `<a href="#theme-${t.id}"><b>${esc(t.name)}</b><span>${esc(t.summary)}</span><em>${t.keys.length} key passages</em></a>`).join("")}</div>
     <p class="faint small" style="margin-top:16px">Theme essays are editorial, drafted with AI assistance and awaiting review (${esc(T.review?.status || "")}). Word counts and occurrences are computed directly from the texts.</p></div>`;
@@ -57,7 +57,7 @@ export async function theme(main, [id]) {
       <h2>English word matches</h2><p class="small muted">Words searched: ${t.words.map((w) => `<code>${esc(w)}</code>`).join(", ")}. Counts depend on the translation (${esc(D.META.translation.name)}); different English versions choose different words.</p>
       <div id="wd"><p class="muted">Loading the text…</p></div>
     </div></div>
-    <p class="faint small" style="margin-top:20px">Editorial theme content: ${esc(T.review?.status || "")}, updated ${esc(T.review?.updated || "")}. ${esc(T.review?.note || "")}</p></div>`;
+    <p class="faint small" style="margin-top:20px">Written for this app with AI assistance and not yet reviewed by scholars. Updated ${esc(T.review?.updated || "")}.</p></div>`;
   const drawKeys = () => {
     const ks = [...t.keys];
     if (order === "chrono") ks.sort((a, b) => (chrono[a[0].split(".")[0]] ?? 9999) - (chrono[b[0].split(".")[0]] ?? 9999));
